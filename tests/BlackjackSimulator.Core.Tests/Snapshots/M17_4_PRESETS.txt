@@ -1,0 +1,8 @@
+gioco-assistito|Gioco assistito|Partita|True|--gioca --mazzi 6 --penetrazione 0.75 --saldo 100 --puntata 10 --strategia base
+sessione-rapida|Sessione rapida|Dashboard|True|--round 1000 --seed 12345 --mazzi 6 --puntata 10 --strategia base
+sessione-didattica|Sessione didattica|Dashboard|True|--round 10000 --seed 12345 --mazzi 6 --puntata 10 --strategia base
+confronto-strategie|Confronto strategie|Dashboard|True|--round 10000 --seed 12345 --puntata 10 --confronta
+confronto-conteggio|Confronto conteggio|Dashboard|True|--round 10000 --seed 12345 --puntata 10 --confronta-conteggio --spread-max 8
+confronto-mazzi|Confronto numero mazzi|Dashboard|True|--round 10000 --seed 12345 --puntata 10 --confronta-mazzi --spread-max 8
+casino-side-bet|Casino e side bet|Dashboard|True|--casino --round 10000 --seed 12345 --giocatori 3 --puntata 10 --assicurazione mai --perfect-pairs 1 --ventuno-piu-tre 1
+report-didattico|Report didattico|Report|False|--report blackjack-report --round 10000 --seed 12345 --puntata 1 --strategia base --giocatori 2 --perfect-pairs 0.25 --ventuno-piu-tre 0.25

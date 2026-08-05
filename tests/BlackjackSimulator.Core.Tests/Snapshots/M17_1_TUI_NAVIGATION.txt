@@ -1,0 +1,4 @@
+partita|Partita assistita|Alt+P|PartitaAssistita
+dimostrazione|Dimostrazione rapida|Alt+D|Dimostrazione
+aiuto|Aiuto comandi|F1|Aiuto
+esci|Esci|Ctrl+Q|Esci

@@ -1,0 +1,104 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6B3C5527-7439-4769-AC03-59A208F655BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Core", "src\BlackjackSimulator.Core\BlackjackSimulator.Core.csproj", "{52E4C47E-F65B-48C0-8CC5-6308233E5208}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Probability", "src\BlackjackSimulator.Probability\BlackjackSimulator.Probability.csproj", "{B4E955D4-FF6A-4D7A-937E-5797856A60F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Reporting", "src\BlackjackSimulator.Reporting\BlackjackSimulator.Reporting.csproj", "{A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Play", "src\BlackjackSimulator.Play\BlackjackSimulator.Play.csproj", "{C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Training", "src\BlackjackSimulator.Training\BlackjackSimulator.Training.csproj", "{D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Coaching", "src\BlackjackSimulator.Coaching\BlackjackSimulator.Coaching.csproj", "{1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Console", "src\BlackjackSimulator.Console\BlackjackSimulator.Console.csproj", "{E37F9BF4-C737-485A-ADD0-F604B82160F7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{E10B8432-95BE-4A32-B854-AA22BC6D10F1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Probability.Validation", "tools\BlackjackSimulator.Probability.Validation\BlackjackSimulator.Probability.Validation.csproj", "{EC38C11A-3E02-4A50-A58B-0B33B06ECAF5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{08765958-E73B-4E35-85D3-BD107E4B5BFA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlackjackSimulator.Core.Tests", "tests\BlackjackSimulator.Core.Tests\BlackjackSimulator.Core.Tests.csproj", "{6973ED0A-1534-4888-B2E4-05007F0D5D20}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{B9568FB1-A3D4-4FA5-9699-211987AD690C}"
+    ProjectSection(SolutionItems) = preProject
+        .editorconfig = .editorconfig
+        .gitattributes = .gitattributes
+        .gitignore = .gitignore
+        Directory.Build.props = Directory.Build.props
+        Directory.Packages.props = Directory.Packages.props
+        global.json = global.json
+        README.md = README.md
+        docs\ARCHITECTURE.md = docs\ARCHITECTURE.md
+        docs\REFERENCES.md = docs\REFERENCES.md
+        docs\ROADMAP.md = docs\ROADMAP.md
+        docs\VALIDATION.md = docs\VALIDATION.md
+    EndProjectSection
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {B4E955D4-FF6A-4D7A-937E-5797856A60F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {B4E955D4-FF6A-4D7A-937E-5797856A60F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {B4E955D4-FF6A-4D7A-937E-5797856A60F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {B4E955D4-FF6A-4D7A-937E-5797856A60F9}.Release|Any CPU.Build.0 = Release|Any CPU
+        {C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1}.Release|Any CPU.Build.0 = Release|Any CPU
+        {52E4C47E-F65B-48C0-8CC5-6308233E5208}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {52E4C47E-F65B-48C0-8CC5-6308233E5208}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {52E4C47E-F65B-48C0-8CC5-6308233E5208}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {52E4C47E-F65B-48C0-8CC5-6308233E5208}.Release|Any CPU.Build.0 = Release|Any CPU
+        {D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11}.Release|Any CPU.Build.0 = Release|Any CPU
+        {1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931}.Release|Any CPU.Build.0 = Release|Any CPU
+        {E37F9BF4-C737-485A-ADD0-F604B82160F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {E37F9BF4-C737-485A-ADD0-F604B82160F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {E37F9BF4-C737-485A-ADD0-F604B82160F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {E37F9BF4-C737-485A-ADD0-F604B82160F7}.Release|Any CPU.Build.0 = Release|Any CPU
+        {EC38C11A-3E02-4A50-A58B-0B33B06ECAF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {EC38C11A-3E02-4A50-A58B-0B33B06ECAF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {EC38C11A-3E02-4A50-A58B-0B33B06ECAF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {EC38C11A-3E02-4A50-A58B-0B33B06ECAF5}.Release|Any CPU.Build.0 = Release|Any CPU
+        {6973ED0A-1534-4888-B2E4-05007F0D5D20}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {6973ED0A-1534-4888-B2E4-05007F0D5D20}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {6973ED0A-1534-4888-B2E4-05007F0D5D20}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {6973ED0A-1534-4888-B2E4-05007F0D5D20}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(SolutionProperties) = preSolution
+        HideSolutionNode = FALSE
+    EndGlobalSection
+    GlobalSection(NestedProjects) = preSolution
+        {B4E955D4-FF6A-4D7A-937E-5797856A60F9} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {D40B3D2B-EE31-4AE2-9D3D-2B7B46C71A11} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {C98F0C03-8FD5-4A27-B4A2-532B8EFA53B1} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {A7A1B6CF-482F-4A6A-9C77-2B533A7FB9D1} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {52E4C47E-F65B-48C0-8CC5-6308233E5208} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {1B7F6D2A-9474-4DF0-8D4A-5F2C17E4A931} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {E37F9BF4-C737-485A-ADD0-F604B82160F7} = {6B3C5527-7439-4769-AC03-59A208F655BE}
+        {EC38C11A-3E02-4A50-A58B-0B33B06ECAF5} = {E10B8432-95BE-4A32-B854-AA22BC6D10F1}
+        {6973ED0A-1534-4888-B2E4-05007F0D5D20} = {08765958-E73B-4E35-85D3-BD107E4B5BFA}
+    EndGlobalSection
+    GlobalSection(ExtensibilityGlobals) = postSolution
+        SolutionGuid = {39DA8BEC-7F86-4C9A-AF33-D9E7BD1AB941}
+    EndGlobalSection
+EndGlobal

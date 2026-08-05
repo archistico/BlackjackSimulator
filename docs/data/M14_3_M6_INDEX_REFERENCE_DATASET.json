@@ -1,0 +1,143 @@
+{
+  "schema": "blackjack-hilo-m6-index-reference-v1",
+  "source": "StrategiaConteggioHiLoBlackjack M6",
+  "trueCountConversion": "troncamento verso zero",
+  "warning": "Riferimenti didattici; non golden values universali.",
+  "indices": [
+    {
+      "id": "hard-16-vs-10",
+      "hardTotal": 16,
+      "dealer": "Dieci",
+      "baseAction": "Hit",
+      "deviationAction": "Stand",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 0
+    },
+    {
+      "id": "hard-15-vs-10",
+      "hardTotal": 15,
+      "dealer": "Dieci",
+      "baseAction": "Hit",
+      "deviationAction": "Stand",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 4
+    },
+    {
+      "id": "hard-16-vs-9",
+      "hardTotal": 16,
+      "dealer": "Nove",
+      "baseAction": "Hit",
+      "deviationAction": "Stand",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 5
+    },
+    {
+      "id": "hard-12-vs-3",
+      "hardTotal": 12,
+      "dealer": "Tre",
+      "baseAction": "Hit",
+      "deviationAction": "Stand",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 2
+    },
+    {
+      "id": "hard-12-vs-2",
+      "hardTotal": 12,
+      "dealer": "Due",
+      "baseAction": "Hit",
+      "deviationAction": "Stand",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 3
+    },
+    {
+      "id": "hard-13-vs-2",
+      "hardTotal": 13,
+      "dealer": "Due",
+      "baseAction": "Stand",
+      "deviationAction": "Hit",
+      "direction": "DeviazioneDaIndiceInGiu",
+      "index": -1
+    },
+    {
+      "id": "hard-13-vs-3",
+      "hardTotal": 13,
+      "dealer": "Tre",
+      "baseAction": "Stand",
+      "deviationAction": "Hit",
+      "direction": "DeviazioneDaIndiceInGiu",
+      "index": -2
+    },
+    {
+      "id": "hard-12-vs-4",
+      "hardTotal": 12,
+      "dealer": "Quattro",
+      "baseAction": "Stand",
+      "deviationAction": "Hit",
+      "direction": "DeviazioneDaIndiceInGiu",
+      "index": 0
+    },
+    {
+      "id": "hard-12-vs-5",
+      "hardTotal": 12,
+      "dealer": "Cinque",
+      "baseAction": "Stand",
+      "deviationAction": "Hit",
+      "direction": "DeviazioneDaIndiceInGiu",
+      "index": -2
+    },
+    {
+      "id": "hard-12-vs-6",
+      "hardTotal": 12,
+      "dealer": "Sei",
+      "baseAction": "Stand",
+      "deviationAction": "Hit",
+      "direction": "DeviazioneDaIndiceInGiu",
+      "index": -1
+    },
+    {
+      "id": "hard-11-vs-a",
+      "hardTotal": 11,
+      "dealer": "Asso",
+      "baseAction": "Hit",
+      "deviationAction": "DoubleDown",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 1
+    },
+    {
+      "id": "hard-10-vs-10",
+      "hardTotal": 10,
+      "dealer": "Dieci",
+      "baseAction": "Hit",
+      "deviationAction": "DoubleDown",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 4
+    },
+    {
+      "id": "hard-10-vs-a",
+      "hardTotal": 10,
+      "dealer": "Asso",
+      "baseAction": "Hit",
+      "deviationAction": "DoubleDown",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 4
+    },
+    {
+      "id": "hard-9-vs-2",
+      "hardTotal": 9,
+      "dealer": "Due",
+      "baseAction": "Hit",
+      "deviationAction": "DoubleDown",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 1
+    },
+    {
+      "id": "hard-9-vs-7",
+      "hardTotal": 9,
+      "dealer": "Sette",
+      "baseAction": "Hit",
+      "deviationAction": "DoubleDown",
+      "direction": "DeviazioneDaIndiceInSu",
+      "index": 3
+    }
+  ]
+}

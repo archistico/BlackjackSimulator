@@ -1,0 +1,345 @@
+{
+  "schema": "blackjack-side-bet-didactic-dataset-v1",
+  "confronti": [
+    {
+      "scenarioId": "mazzi-1",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 1 mazzo.",
+      "numeroMazzi": 1,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 52,
+        "probabilitaVincita": 0.058823529411764705,
+        "valoreAttesoNettoPerUnita": -0.5490196078431373,
+        "ritornoAttesoAlGiocatore": 0.4509803921568627,
+        "margineBanco": 0.5490196078431373,
+        "varianzaProfittoNetto": 3.5809304113802383,
+        "deviazioneStandardProfittoNetto": 1.8923346457168293,
+        "rapportoVolatilitaRendimento": 3.446752390412796
+      }
+    },
+    {
+      "scenarioId": "mazzi-1",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 1 mazzo.",
+      "numeroMazzi": 1,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 52,
+        "probabilitaVincita": 0.08669683257918552,
+        "valoreAttesoNettoPerUnita": -0.1820814479638009,
+        "ritornoAttesoAlGiocatore": 0.8179185520361991,
+        "margineBanco": 0.1820814479638009,
+        "varianzaProfittoNetto": 10.970647251284781,
+        "deviazioneStandardProfittoNetto": 3.3121967410292497,
+        "rapportoVolatilitaRendimento": 18.190742538952886
+      }
+    },
+    {
+      "scenarioId": "mazzi-2",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 2 mazzi.",
+      "numeroMazzi": 2,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 104,
+        "probabilitaVincita": 0.06796116504854369,
+        "valoreAttesoNettoPerUnita": -0.30097087378640774,
+        "ritornoAttesoAlGiocatore": 0.6990291262135923,
+        "margineBanco": 0.30097087378640774,
+        "varianzaProfittoNetto": 9.822037892355548,
+        "deviazioneStandardProfittoNetto": 3.1340130651220246,
+        "rapportoVolatilitaRendimento": 10.41301115185705
+      }
+    },
+    {
+      "scenarioId": "mazzi-2",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 2 mazzi.",
+      "numeroMazzi": 2,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 104,
+        "probabilitaVincita": 0.0927382155251944,
+        "valoreAttesoNettoPerUnita": -0.11167245090717393,
+        "ritornoAttesoAlGiocatore": 0.8883275490928261,
+        "margineBanco": 0.11167245090717393,
+        "varianzaProfittoNetto": 12.404697475279795,
+        "deviazioneStandardProfittoNetto": 3.5220303058434625,
+        "rapportoVolatilitaRendimento": 31.538936212397616
+      }
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 312,
+        "probabilitaVincita": 0.07395498392282958,
+        "valoreAttesoNettoPerUnita": -0.1382636655948553,
+        "ritornoAttesoAlGiocatore": 0.8617363344051447,
+        "margineBanco": 0.1382636655948553,
+        "varianzaProfittoNetto": 13.84905036134862,
+        "deviazioneStandardProfittoNetto": 3.721431224858068,
+        "rapportoVolatilitaRendimento": 26.915467696066493
+      }
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 312,
+        "probabilitaVincita": 0.09676142755698819,
+        "valoreAttesoNettoPerUnita": -0.0462096973662164,
+        "ritornoAttesoAlGiocatore": 0.9537903026337836,
+        "margineBanco": 0.0462096973662164,
+        "varianzaProfittoNetto": 15.384120478379467,
+        "deviazioneStandardProfittoNetto": 3.9222596138424426,
+        "rapportoVolatilitaRendimento": 84.87957804090664
+      }
+    },
+    {
+      "scenarioId": "mazzi-8",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 8 mazzi.",
+      "numeroMazzi": 8,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 416,
+        "probabilitaVincita": 0.0746987951807229,
+        "valoreAttesoNettoPerUnita": -0.1180722891566265,
+        "ritornoAttesoAlGiocatore": 0.8819277108433735,
+        "margineBanco": 0.1180722891566265,
+        "varianzaProfittoNetto": 14.345095079111628,
+        "deviazioneStandardProfittoNetto": 3.7874919246265897,
+        "rapportoVolatilitaRendimento": 32.0777377289803
+      }
+    },
+    {
+      "scenarioId": "mazzi-8",
+      "categoriaScenario": "numeroMazzi",
+      "descrizione": "Sabot completo da 8 mazzi.",
+      "numeroMazzi": 8,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 416,
+        "probabilitaVincita": 0.09726397227706814,
+        "valoreAttesoNettoPerUnita": -0.0370391264052867,
+        "ritornoAttesoAlGiocatore": 0.9629608735947133,
+        "margineBanco": 0.0370391264052867,
+        "varianzaProfittoNetto": 15.86422561020033,
+        "deviazioneStandardProfittoNetto": 3.982992042447528,
+        "rapportoVolatilitaRendimento": 107.53471879614915
+      }
+    },
+    {
+      "scenarioId": "sei-mazzi-meno-un-otto-per-seme",
+      "categoriaScenario": "composizioneResidua",
+      "descrizione": "Sei mazzi dopo la rimozione di un Otto per ciascun seme.",
+      "numeroMazzi": null,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 308,
+        "probabilitaVincita": 0.074072507297263,
+        "valoreAttesoNettoPerUnita": -0.13740005922416346,
+        "ritornoAttesoAlGiocatore": 0.8625999407758366,
+        "margineBanco": 0.13740005922416346,
+        "varianzaProfittoNetto": 13.853873878236808,
+        "deviazioneStandardProfittoNetto": 3.7220792412624437,
+        "rapportoVolatilitaRendimento": 27.089356891688087
+      }
+    },
+    {
+      "scenarioId": "sei-mazzi-meno-un-otto-per-seme",
+      "categoriaScenario": "composizioneResidua",
+      "descrizione": "Sei mazzi dopo la rimozione di un Otto per ciascun seme.",
+      "numeroMazzi": null,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 308,
+        "probabilitaVincita": 0.09664736489798763,
+        "valoreAttesoNettoPerUnita": -0.04713214868417014,
+        "ritornoAttesoAlGiocatore": 0.9528678513158299,
+        "margineBanco": 0.04713214868417014,
+        "varianzaProfittoNetto": 15.38127326729712,
+        "deviazioneStandardProfittoNetto": 3.9218966415877303,
+        "rapportoVolatilitaRendimento": 83.21064816858102
+      }
+    },
+    {
+      "scenarioId": "sei-mazzi-otto-cuori-una-copia",
+      "categoriaScenario": "composizioneResidua",
+      "descrizione": "Sei mazzi con una sola copia residua dell'Otto di Cuori.",
+      "numeroMazzi": null,
+      "metriche": {
+        "tipoSideBet": "perfectPairs",
+        "numeroCarteCombinazione": 2,
+        "carteResidue": 307,
+        "probabilitaVincita": 0.07415213642460242,
+        "valoreAttesoNettoPerUnita": -0.1329117966404803,
+        "ritornoAttesoAlGiocatore": 0.8670882033595197,
+        "margineBanco": 0.1329117966404803,
+        "varianzaProfittoNetto": 13.980609986024856,
+        "deviazioneStandardProfittoNetto": 3.739065389375379,
+        "rapportoVolatilitaRendimento": 28.131930226549883
+      }
+    },
+    {
+      "scenarioId": "sei-mazzi-otto-cuori-una-copia",
+      "categoriaScenario": "composizioneResidua",
+      "descrizione": "Sei mazzi con una sola copia residua dell'Otto di Cuori.",
+      "numeroMazzi": null,
+      "metriche": {
+        "tipoSideBet": "ventunoPiuTre",
+        "numeroCarteCombinazione": 3,
+        "carteResidue": 307,
+        "probabilitaVincita": 0.0967630882117358,
+        "valoreAttesoNettoPerUnita": -0.04585892027553799,
+        "ritornoAttesoAlGiocatore": 0.954141079724462,
+        "margineBanco": 0.04585892027553799,
+        "varianzaProfittoNetto": 15.448547325841409,
+        "deviazioneStandardProfittoNetto": 3.9304640089741834,
+        "rapportoVolatilitaRendimento": 85.70773113188115
+      }
+    }
+  ],
+  "sensibilitaPaytable": [
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "perfectPairs",
+      "esito": "coppiaMista",
+      "moltiplicatoreBase": 5,
+      "probabilitaEsito": 0.03858520900321544,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.03858520900321544,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.03858520900321538,
+      "deltaMargineBancoPerIncrementoUnitario": -0.03858520900321544,
+      "deltaVarianzaPerIncrementoUnitario": 0.43361834555060597,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.057810591551570756
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "perfectPairs",
+      "esito": "coppiaColorata",
+      "moltiplicatoreBase": 10,
+      "probabilitaEsito": 0.01929260450160772,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.01929260450160772,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.019292604501607635,
+      "deltaMargineBancoPerIncrementoUnitario": -0.01929260450160772,
+      "deltaVarianzaPerIncrementoUnitario": 0.410107422379836,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.05469877604609241
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "perfectPairs",
+      "esito": "coppiaPerfetta",
+      "moltiplicatoreBase": 25,
+      "probabilitaEsito": 0.01607717041800643,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.016077170418006437,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.01607717041800638,
+      "deltaMargineBancoPerIncrementoUnitario": -0.016077170418006437,
+      "deltaVarianzaPerIncrementoUnitario": 0.8241229929384524,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.10912661366716048
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "ventunoPiuTre",
+      "esito": "colore",
+      "moltiplicatoreBase": 5,
+      "probabilitaEsito": 0.05842355963712669,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.05842355963712669,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.05842355963712664,
+      "deltaMargineBancoPerIncrementoUnitario": -0.05842355963712669,
+      "deltaVarianzaPerIncrementoUnitario": 0.6446453137074979,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.08133449546571336
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "ventunoPiuTre",
+      "esito": "scala",
+      "moltiplicatoreBase": 10,
+      "probabilitaEsito": 0.031021359099359307,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.031021359099359304,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.031021359099359325,
+      "deltaMargineBancoPerIncrementoUnitario": -0.031021359099359304,
+      "deltaVarianzaPerIncrementoUnitario": 0.6533531915979136,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.08242185538546343
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "ventunoPiuTre",
+      "esito": "tris",
+      "moltiplicatoreBase": 30,
+      "probabilitaEsito": 0.005040970853645887,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.005040970853645889,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.005040970853645854,
+      "deltaMargineBancoPerIncrementoUnitario": -0.005040970853645889,
+      "deltaVarianzaPerIncrementoUnitario": 0.3079396941604102,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.039060894844007876
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "ventunoPiuTre",
+      "esito": "scalaColore",
+      "moltiplicatoreBase": 40,
+      "probabilitaEsito": 0.0020680906066239536,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.002068090606623954,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.00206809060662394,
+      "deltaMargineBancoPerIncrementoUnitario": -0.002068090606623954,
+      "deltaVarianzaPerIncrementoUnitario": 0.16770219381989904,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.02132031715925642
+    },
+    {
+      "scenarioId": "mazzi-6",
+      "descrizioneScenario": "Sabot completo da 6 mazzi.",
+      "numeroMazzi": 6,
+      "carteResidue": 312,
+      "tipoSideBet": "ventunoPiuTre",
+      "esito": "trisDelloStessoSeme",
+      "moltiplicatoreBase": 100,
+      "probabilitaEsito": 0.00020744736023234104,
+      "deltaValoreAttesoPerIncrementoUnitario": 0.00020744736023234345,
+      "deltaRitornoAttesoPerIncrementoUnitario": 0.0002074473602323712,
+      "deltaMargineBancoPerIncrementoUnitario": -0.00020744736023234345,
+      "deltaVarianzaPerIncrementoUnitario": 0.04171604853176625,
+      "deltaDeviazioneStandardPerIncrementoUnitario": 0.005314259035218871
+    }
+  ],
+  "definizioneRapportoVolatilitaRendimento": "deviazione standard del profitto netto divisa per il valore assoluto dell'EV netto; null quando l'EV e zero",
+  "notaNeutralita": "Il dataset confronta proprieta matematiche e non contiene raccomandazioni di puntata."
+}

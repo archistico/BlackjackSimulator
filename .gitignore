@@ -1,0 +1,22 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+.vscode/
+TestResults/
+*.user
+*.suo
+*.nupkg
+artifacts/
+
+# Generated simulation exports
+confronto*.csv
+risultati*.csv
+
+# Generated M8 reports
+.validation-report-m8/
+report_m8/
+reports/
+
+# Generated M12.4 validation reports
+.validation-probability-m12_4/

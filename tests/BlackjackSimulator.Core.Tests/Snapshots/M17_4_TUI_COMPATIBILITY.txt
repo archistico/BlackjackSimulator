@@ -1,0 +1,6 @@
+Windows Terminal|PowerShell 7 / Windows PowerShell|Contratto supportato|Da validare manualmente
+Visual Studio 2022|Terminale integrato|Contratto supportato|Da validare manualmente
+Console esterna|dotnet run -- --tui|Contratto supportato|Da validare manualmente
+Linux|Terminale UTF-8 interattivo|Contratto supportato|Da validare manualmente
+macOS|Terminale UTF-8 interattivo|Contratto supportato|Da validare manualmente
+Input/output reindirizzati|pipe, file o CI|Non supportato|Rifiuto automatico

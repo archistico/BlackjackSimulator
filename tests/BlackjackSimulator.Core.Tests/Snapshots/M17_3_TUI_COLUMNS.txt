@@ -1,0 +1,1 @@
+voce|round|puntato|profittoGiocatore|evGiocatore|rtp|margineBanco|varianzaRound|icMedia

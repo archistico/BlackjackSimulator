@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BlackjackSimulator.Probability.ValidationTool</RootNamespace>
+    <AssemblyName>BlackjackSimulator.Probability.Validation</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/BlackjackSimulator.Core/BlackjackSimulator.Core.csproj" />
+    <ProjectReference Include="../../src/BlackjackSimulator.Probability/BlackjackSimulator.Probability.csproj" />
+  </ItemGroup>
+</Project>

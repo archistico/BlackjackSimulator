@@ -1,0 +1,5 @@
+0|Hit|_Carta|H
+1|Stand|_Stai|S
+2|DoubleDown|_Raddoppia|D
+3|Split|S_plit|P
+4|Surrender|_Resa|R

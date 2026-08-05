@@ -1,0 +1,93 @@
+{
+  "schema": "blackjack-21-plus-3-reference-v1",
+  "paytableProfittoAUno": {
+    "colore": 5,
+    "scala": 10,
+    "tris": 30,
+    "scalaColore": 40,
+    "trisDelloStessoSeme": 100
+  },
+  "casi": [
+    {
+      "numeroMazzi": 1,
+      "carteTotali": 52,
+      "combinazioniTotali": 22100,
+      "combinazioni": {
+        "nessunaCombinazione": 20184,
+        "colore": 1096,
+        "scala": 720,
+        "tris": 52,
+        "scalaColore": 48,
+        "trisDelloStessoSeme": 0
+      },
+      "valoreAttesoNettoPerUnita": -0.1820814479638009,
+      "frazioneValoreAtteso": {
+        "numeratore": -1006,
+        "denominatore": 5525
+      },
+      "ritornoAttesoAlGiocatore": 0.8179185520361991,
+      "margineBanco": 0.1820814479638009
+    },
+    {
+      "numeroMazzi": 2,
+      "carteTotali": 104,
+      "combinazioniTotali": 182104,
+      "combinazioni": {
+        "nessunaCombinazione": 165216,
+        "colore": 10016,
+        "scala": 5760,
+        "tris": 728,
+        "scalaColore": 384,
+        "trisDelloStessoSeme": 0
+      },
+      "valoreAttesoNettoPerUnita": -0.11167245090717393,
+      "frazioneValoreAtteso": {
+        "numeratore": -2542,
+        "denominatore": 22763
+      },
+      "ritornoAttesoAlGiocatore": 0.8883275490928261,
+      "margineBanco": 0.11167245090717393
+    },
+    {
+      "numeroMazzi": 6,
+      "carteTotali": 312,
+      "combinazioniTotali": 5013320,
+      "combinazioni": {
+        "nessunaCombinazione": 4528224,
+        "colore": 292896,
+        "scala": 155520,
+        "tris": 25272,
+        "scalaColore": 10368,
+        "trisDelloStessoSeme": 1040
+      },
+      "valoreAttesoNettoPerUnita": -0.0462096973662164,
+      "frazioneValoreAtteso": {
+        "numeratore": -28958,
+        "denominatore": 626665
+      },
+      "ritornoAttesoAlGiocatore": 0.9537903026337836,
+      "margineBanco": 0.0462096973662164
+    },
+    {
+      "numeroMazzi": 8,
+      "carteTotali": 416,
+      "combinazioniTotali": 11912160,
+      "combinazioni": {
+        "nessunaCombinazione": 10753536,
+        "colore": 700928,
+        "scala": 368640,
+        "tris": 61568,
+        "scalaColore": 24576,
+        "trisDelloStessoSeme": 2912
+      },
+      "valoreAttesoNettoPerUnita": -0.0370391264052867,
+      "frazioneValoreAtteso": {
+        "numeratore": -4596,
+        "denominatore": 124085
+      },
+      "ritornoAttesoAlGiocatore": 0.9629608735947133,
+      "margineBanco": 0.0370391264052867
+    }
+  ],
+  "note": "Combinazioni non ordinate di tre carte estratte senza reinserimento da un sabot completo senza jolly; classificazione coerente con il contratto M7."
+}

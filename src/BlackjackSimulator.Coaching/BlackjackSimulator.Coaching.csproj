@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BlackjackSimulator.Coaching</RootNamespace>
+    <AssemblyName>BlackjackSimulator.Coaching</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BlackjackSimulator.Core/BlackjackSimulator.Core.csproj" />
+    <ProjectReference Include="../BlackjackSimulator.Play/BlackjackSimulator.Play.csproj" />
+    <ProjectReference Include="../BlackjackSimulator.Probability/BlackjackSimulator.Probability.csproj" />
+  </ItemGroup>
+</Project>

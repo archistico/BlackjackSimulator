@@ -1,0 +1,91 @@
+{
+  "schema": "blackjack-perfect-pairs-reference-v1",
+  "paytableProfittoAUno": {
+    "coppiaMista": 5,
+    "coppiaColorata": 10,
+    "coppiaPerfetta": 25
+  },
+  "casi": [
+    {
+      "numeroMazzi": 1,
+      "carteTotali": 52,
+      "combinazioniTotali": 1326,
+      "combinazioni": {
+        "nessunaCoppia": 1248,
+        "coppiaMista": 52,
+        "coppiaColorata": 26,
+        "coppiaPerfetta": 0
+      },
+      "probabilita": {
+        "nessunaCoppia": 0.9411764705882353,
+        "coppiaMista": 0.0392156862745098,
+        "coppiaColorata": 0.0196078431372549,
+        "coppiaPerfetta": 0.0
+      },
+      "valoreAttesoNettoPerUnita": -0.5490196078431373,
+      "margineBanco": 0.5490196078431373,
+      "varianzaProfittoNetto": 3.580930411380238
+    },
+    {
+      "numeroMazzi": 2,
+      "carteTotali": 104,
+      "combinazioniTotali": 5356,
+      "combinazioni": {
+        "nessunaCoppia": 4992,
+        "coppiaMista": 208,
+        "coppiaColorata": 104,
+        "coppiaPerfetta": 52
+      },
+      "probabilita": {
+        "nessunaCoppia": 0.9320388349514563,
+        "coppiaMista": 0.038834951456310676,
+        "coppiaColorata": 0.019417475728155338,
+        "coppiaPerfetta": 0.009708737864077669
+      },
+      "valoreAttesoNettoPerUnita": -0.30097087378640797,
+      "margineBanco": 0.30097087378640797,
+      "varianzaProfittoNetto": 9.822037892355548
+    },
+    {
+      "numeroMazzi": 6,
+      "carteTotali": 312,
+      "combinazioniTotali": 48516,
+      "combinazioni": {
+        "nessunaCoppia": 44928,
+        "coppiaMista": 1872,
+        "coppiaColorata": 936,
+        "coppiaPerfetta": 780
+      },
+      "probabilita": {
+        "nessunaCoppia": 0.9260450160771704,
+        "coppiaMista": 0.03858520900321544,
+        "coppiaColorata": 0.01929260450160772,
+        "coppiaPerfetta": 0.01607717041800643
+      },
+      "valoreAttesoNettoPerUnita": -0.13826366559485526,
+      "margineBanco": 0.13826366559485526,
+      "varianzaProfittoNetto": 13.84905036134862
+    },
+    {
+      "numeroMazzi": 8,
+      "carteTotali": 416,
+      "combinazioniTotali": 86320,
+      "combinazioni": {
+        "nessunaCoppia": 79872,
+        "coppiaMista": 3328,
+        "coppiaColorata": 1664,
+        "coppiaPerfetta": 1456
+      },
+      "probabilita": {
+        "nessunaCoppia": 0.9253012048192771,
+        "coppiaMista": 0.03855421686746988,
+        "coppiaColorata": 0.01927710843373494,
+        "coppiaPerfetta": 0.016867469879518072
+      },
+      "valoreAttesoNettoPerUnita": -0.11807228915662649,
+      "margineBanco": 0.11807228915662649,
+      "varianzaProfittoNetto": 14.345095079111628
+    }
+  ],
+  "note": "Combinazioni non ordinate di due carte estratte senza reinserimento da un sabot completo senza jolly."
+}

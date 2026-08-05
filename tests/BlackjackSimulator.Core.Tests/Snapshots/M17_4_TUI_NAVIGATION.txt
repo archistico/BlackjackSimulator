@@ -1,0 +1,6 @@
+partita|Partita assistita|Alt+P|PartitaAssistita
+dashboard|Dashboard simulazioni|Alt+S|DashboardSimulazioni
+preset|Preset didattici|Ctrl+R|PresetDidattici
+dimostrazione|Dimostrazione rapida|Alt+D|Dimostrazione
+aiuto|Aiuto comandi|F1|Aiuto
+esci|Esci|Ctrl+Q|Esci

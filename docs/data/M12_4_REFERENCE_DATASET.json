@@ -1,0 +1,95 @@
+{
+  "schema": "blackjack-probability-reference-v1",
+  "engineVersion": "0.12.4",
+  "tolerance": 1e-12,
+  "numericModel": "exhaustive finite-composition enumeration using IEEE-754 double",
+  "variant": "American hole-card game; negative peek required against Ace or ten-value upcard",
+  "dealer": [
+    {
+      "id": "dealer-1d-5-s17",
+      "source": "M12.1 versioned exhaustive reference",
+      "blackjack": 0.0,
+      "17": 0.1196872903844351,
+      "18": 0.12348305862492073,
+      "19": 0.11690947571246704,
+      "20": 0.10469365813771475,
+      "21": 0.10632136429637964,
+      "bust": 0.4289051528440827
+    },
+    {
+      "id": "dealer-1d-a-s17-peek",
+      "source": "M12.1 versioned exhaustive conditional reference",
+      "blackjack": 0.0,
+      "17": 0.18378593840602184,
+      "18": 0.1908901660115011,
+      "19": 0.18867989934595686,
+      "20": 0.19169199620884192,
+      "21": 0.0751370569466739,
+      "bust": 0.16981494308100437
+    }
+  ],
+  "player": [
+    {
+      "id": "player-1d-16v10-s17-ls",
+      "stand": -0.5429518538245026,
+      "hit": -0.506929242578811,
+      "double": -1.013858485157622,
+      "surrender": -0.5,
+      "best": "Surrender"
+    },
+    {
+      "id": "player-6d-11v6-s17",
+      "stand": -0.15082601322232533,
+      "hit": 0.34133234789564976,
+      "double": 0.6826646957912995,
+      "best": "DoubleDown"
+    },
+    {
+      "id": "player-1d-a7v9-s17",
+      "stand": -0.1788318629669231,
+      "hit": -0.08695751684413064,
+      "double": -0.25449664430021307,
+      "best": "Hit"
+    },
+    {
+      "id": "player-1d-a7v2-s17",
+      "stand": 0.13580236718367195,
+      "hit": 0.06524795448455256,
+      "double": 0.12757820787346824,
+      "best": "Stand"
+    },
+    {
+      "id": "player-1d-12v6-s17-composition",
+      "stand": -0.16037864175353106,
+      "hit": -0.159435817658934,
+      "best": "Hit",
+      "tableM10": "Stand",
+      "expectedAgreement": false
+    },
+    {
+      "id": "player-1d-17va-h17-ls",
+      "stand": -0.5038857658281062,
+      "surrender": -0.5,
+      "best": "Surrender"
+    }
+  ],
+  "split": [
+    {
+      "id": "split-aa-v6-reduced",
+      "source": "Independent complete enumeration of hole card, both split-hand cards and dealer continuation",
+      "ev": 1.6
+    }
+  ],
+  "qualitativeSources": [
+    {
+      "name": "Blackjack in Color",
+      "url": "https://www.blackjackincolor.com/index.htm",
+      "use": "phenomena, chart direction and plausibility checks; not sole source of golden numeric values"
+    },
+    {
+      "name": "Mathematics Stack Exchange — Blackjack Card Counting Probabilities",
+      "url": "https://math.stackexchange.com/questions/2824544/blackjack-card-counting-probabilities",
+      "use": "future M14 count-conditioned composition model; not part of M12.4 exact-composition golden values"
+    }
+  ]
+}

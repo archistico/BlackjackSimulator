@@ -1,0 +1,24 @@
+{
+  "schema": "blackjack-hilo-spread-reference-v1",
+  "note": "Riferimenti didattici; nessuno spread e dichiarato ottimale o adeguato a un bankroll reale.",
+  "fasce": [
+    { "id": "tc<=-2", "min": null, "max": -2 },
+    { "id": "tc=-1", "min": -1, "max": -1 },
+    { "id": "tc=0", "min": 0, "max": 0 },
+    { "id": "tc=1", "min": 1, "max": 1 },
+    { "id": "tc=2", "min": 2, "max": 2 },
+    { "id": "tc=3", "min": 3, "max": 3 },
+    { "id": "tc=4", "min": 4, "max": 4 },
+    { "id": "tc>=5", "min": 5, "max": null }
+  ],
+  "spread": [
+    {
+      "id": "fisso-1",
+      "unita": { "tc<=-2": 1, "tc=-1": 1, "tc=0": 1, "tc=1": 1, "tc=2": 1, "tc=3": 1, "tc=4": 1, "tc>=5": 1 }
+    },
+    {
+      "id": "m6-1-8",
+      "unita": { "tc<=-2": 1, "tc=-1": 1, "tc=0": 1, "tc=1": 1, "tc=2": 2, "tc=3": 4, "tc=4": 6, "tc>=5": 8 }
+    }
+  ]
+}

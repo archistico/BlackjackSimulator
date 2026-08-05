@@ -1,0 +1,55 @@
+Blackjack Probability Simulator - M17.1
+
+USO
+  dotnet run --project src/BlackjackSimulator.Console -- [opzioni]
+
+INTERFACCIA
+  --tui                            Avvia la nuova interfaccia Terminal.Gui
+  --help, -h                       Mostra questo aiuto
+
+MODALITA PRINCIPALI
+  --gioca, --play                  Partita interattiva assistita
+  --casino                         Tavolo condiviso e risultato del casino
+  --round <numero>                 Sessione Monte Carlo. Default: 1
+  --confronta                      Confronta casuale, ingenua e base
+  --confronta-conteggio            Base/fissa, Hi-Lo/fissa e Hi-Lo/spread
+  --confronta-mazzi                Confronta Hi-Lo su 1, 2, 4, 6 e 8 mazzi
+  --report <cartella>              Genera report HTML, SVG, CSV e JSON
+
+SABOT E REGOLE
+  --mazzi <1-8>                    Default: 6
+  --jolly <numero>                 Deve essere 0
+  --penetrazione <0-1>             Default: 0.75
+  --seed <numero>                  Seed riproducibile
+  --pagamento-blackjack <numero>   1.5 equivale a 3:2
+  --banco-pesca-soft17             Attiva H17
+  --no-double                      Disabilita Double Down
+  --no-split                       Disabilita Split
+  --resa                           Attiva la resa tardiva
+  --max-mani <2-8>                 Default: 4
+
+GIOCATORE E STRATEGIA
+  --saldo <importo>                Default: 100
+  --puntata <importo>              Default: 10
+  --strategia <base|ingenua|casuale|conteggio>
+  --spread-max <1-100>             Unita massime Hi-Lo. Default: 8
+  --confidenza <0-1>               Default: 0.95
+  --carte <numero>                 Anteprima finale. Default: 5
+
+PARTITA INTERATTIVA E VALUTAZIONE
+  --max-round-partita <numero>     Limite facoltativo della partita
+  --trascrizione <file.json>       Esporta la trascrizione strutturata
+  --valutazione-json <file.json>   Esporta la valutazione
+  --valutazione-csv <file.csv>     Esporta decisioni e riepilogo
+  --allenamento-errori             Ripropone soltanto le situazioni errate
+  --max-esercizi <1-100>           Default: 10
+
+CASINO, SIDE BET ED ESPORTAZIONE
+  --giocatori <1-7>                Postazioni del tavolo. Default: 3
+  --assicurazione <mai|sempre|conteggio>
+  --perfect-pairs <importo>        Puntata side bet per giocatore
+  --ventuno-piu-tre <importo>      Puntata 21+3 per giocatore
+  --csv <percorso>                 Esporta il riepilogo attivo
+  --sessioni-report <2-10000>      Default: 100
+  --round-sessione-report <n>      Default: 1000
+  --punti-report <10-10000>        Default: 500

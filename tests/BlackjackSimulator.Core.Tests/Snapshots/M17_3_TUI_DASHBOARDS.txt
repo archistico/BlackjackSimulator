@@ -1,0 +1,5 @@
+sessione|Sessione singola|Sessione
+strategie|Confronto strategie|ConfrontoStrategie
+conteggio|Confronto conteggio|ConfrontoConteggio
+mazzi|Confronto numero mazzi|ConfrontoNumeroMazzi
+casino|Casino e side bet|Casino
