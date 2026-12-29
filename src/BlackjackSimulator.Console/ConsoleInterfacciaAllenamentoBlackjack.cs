@@ -116,17 +116,15 @@ internal sealed class ConsoleInterfacciaAllenamentoBlackjack : IInterfacciaAllen
         Console.WriteLine($"ESERCIZIO {indice}/{totale} - {situazione.Descrizione}");
         if (situazione.CarteGiocatore.Count > 0)
         {
-            Console.Write("Giocatore: ");
-            ScriviCarte(situazione.CarteGiocatore);
-            Console.WriteLine();
+            Console.WriteLine("Giocatore:");
+            ConsoleCartaWriter.WriteMano(situazione.CarteGiocatore);
         }
 
         Carta? cartaBanco = situazione.CartaScopertaBanco;
         if (cartaBanco is not null)
         {
-            Console.Write("Banco:     ");
-            ConsoleCartaWriter.Write(cartaBanco);
-            Console.WriteLine();
+            Console.WriteLine("Banco:");
+            ConsoleCartaWriter.WriteMano([cartaBanco], conCartaCoperta: true);
         }
 
         if (situazione.TrueCountIntero.HasValue)
@@ -148,21 +146,6 @@ internal sealed class ConsoleInterfacciaAllenamentoBlackjack : IInterfacciaAllen
         if (situazione.PerditaEvCumulativa > 0m)
         {
             Console.WriteLine($"Priorita EV cumulativa: {situazione.PerditaEvCumulativa:0.0000} unita attese.");
-        }
-    }
-
-    private static void ScriviCarte(IEnumerable<Carta> carte)
-    {
-        bool prima = true;
-        foreach (Carta carta in carte)
-        {
-            if (!prima)
-            {
-                Console.Write(" | ");
-            }
-
-            ConsoleCartaWriter.Write(carta);
-            prima = false;
         }
     }
 

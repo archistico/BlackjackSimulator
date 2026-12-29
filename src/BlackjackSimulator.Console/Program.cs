@@ -511,23 +511,21 @@ internal static class Program
         for (int indice = 0; indice < round.ManiGiocatore.Count; indice++)
         {
             ManoGiocatoreBlackjack mano = round.ManiGiocatore[indice];
-            Console.Write($"Giocatore {indice + 1}: ");
-            StampaCarte(mano.Carte);
             Console.WriteLine(
-                $" | totale {mano.TotaleMigliore}" +
+                $"Giocatore {indice + 1}: totale {mano.TotaleMigliore}" +
                 $" | {(mano.IsSoft ? "soft" : "hard")}" +
                 $" | puntata {FormattaImporto(mano.Puntata)}" +
                 $" | stato {mano.Stato}");
+            ConsoleCartaWriter.WriteMano(mano.Carte);
         }
 
-        Console.Write("Banco:       ");
         IReadOnlyList<Carta> carteBanco = mostraBancoCompleto
             ? round.CarteBanco
             : round.CarteBancoVisibili;
-        StampaCarte(carteBanco);
         Console.WriteLine(mostraBancoCompleto
-            ? $" | totale {round.TotaleBanco} | {(round.BancoSoft ? "soft" : "hard")}"
-            : " | una carta coperta");
+            ? $"Banco: totale {round.TotaleBanco} | {(round.BancoSoft ? "soft" : "hard")}"
+            : "Banco: una carta coperta");
+        ConsoleCartaWriter.WriteMano(carteBanco, conCartaCoperta: !mostraBancoCompleto);
     }
 
     private static void StampaRisultato(RoundBlackjack round, ContoGiocatoreBlackjack conto)
@@ -567,21 +565,6 @@ internal static class Program
             Console.Write($"{indice + 1,3}. ");
             ConsoleCartaWriter.Write(anteprima[indice]);
             Console.WriteLine();
-        }
-    }
-
-    private static void StampaCarte(IEnumerable<Carta> carte)
-    {
-        bool prima = true;
-        foreach (Carta carta in carte)
-        {
-            if (!prima)
-            {
-                Console.Write(" | ");
-            }
-
-            ConsoleCartaWriter.Write(carta);
-            prima = false;
         }
     }
 

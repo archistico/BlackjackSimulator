@@ -1,6 +1,5 @@
 using System.Globalization;
 using BlackjackSimulator.Core.Blackjack;
-using BlackjackSimulator.Core.Cards;
 using BlackjackSimulator.Play;
 
 namespace BlackjackSimulator.ConsoleApp;
@@ -74,9 +73,10 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
         ContestoAssistenteAssicurazioneBlackjack assistente)
     {
         Console.WriteLine();
-        Console.Write("Il banco mostra ");
-        ConsoleCartaWriter.Write(contesto.CartaScopertaBanco);
-        Console.WriteLine(". Assicurazione disponibile.");
+        Console.WriteLine("Il banco mostra un Asso. Assicurazione disponibile.");
+        ConsoleCartaWriter.WriteMano([contesto.CartaScopertaBanco], conCartaCoperta: true);
+        Console.WriteLine("La tua mano:");
+        ConsoleCartaWriter.WriteMano(contesto.CarteGiocatore);
         Console.WriteLine($"Massimo assicurabile: {contesto.PuntataMassima:0.00} | Saldo disponibile: {contesto.SaldoDisponibile:0.00}");
 
         bool suggerimentoRichiesto = false;
@@ -211,18 +211,16 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
     {
         Console.WriteLine();
         Console.WriteLine(new string('-', 70));
-        Console.Write("Banco: ");
-        ScriviCarte(riepilogo.CarteBanco);
-        Console.WriteLine($" -> {riepilogo.TotaleBanco}{(riepilogo.BancoSoft ? " soft" : string.Empty)}" +
+        Console.WriteLine($"Banco -> {riepilogo.TotaleBanco}{(riepilogo.BancoSoft ? " soft" : string.Empty)}" +
                           $"{(riepilogo.BancoSballato ? " SBALLATO" : string.Empty)}");
+        ConsoleCartaWriter.WriteMano(riepilogo.CarteBanco);
 
         foreach (RiepilogoManoTerminataBlackjack mano in riepilogo.Mani)
         {
-            Console.Write($"Mano {mano.IndiceMano + 1}: ");
-            ScriviCarte(mano.Carte);
-            Console.WriteLine($" -> {mano.Totale}{(mano.IsSoft ? " soft" : string.Empty)} | " +
+            Console.WriteLine($"Mano {mano.IndiceMano + 1} -> {mano.Totale}{(mano.IsSoft ? " soft" : string.Empty)} | " +
                               $"{DescriviEsito(mano.Esito)} ({DescriviCausa(mano.Causa)}) | " +
                               $"{FormattaConSegno(mano.VariazioneNetta)}");
+            ConsoleCartaWriter.WriteMano(mano.Carte);
         }
 
         if (riepilogo.PuntataAssicurazione > 0m)
@@ -387,16 +385,22 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
     {
         Console.WriteLine();
         Console.WriteLine($"ROUND {contesto.NumeroRound} - MANO {contesto.IndiceMano + 1}/{contesto.NumeroMani}");
-        Console.Write("Banco: ");
-        ConsoleCartaWriter.Write(contesto.CartaScopertaBanco);
-        Console.WriteLine(" [carta coperta]");
+        Console.WriteLine("Banco:");
+        ConsoleCartaWriter.WriteMano([contesto.CartaScopertaBanco], conCartaCoperta: true);
 
         foreach (RiepilogoManoInCorsoBlackjack mano in contesto.Mani)
         {
             Console.Write(mano.Attiva ? "> " : "  ");
-            Console.Write($"Mano {mano.IndiceMano + 1}: ");
-            ScriviCarte(mano.Carte);
-            Console.WriteLine($" -> {mano.Totale}{(mano.IsSoft ? " soft" : string.Empty)} | puntata {mano.Puntata:0.00}");
+            // Dopo uno split si disegna solo la mano attiva, per far stare il tavolo in una schermata.
+            string carteCompatte = mano.Attiva
+                ? string.Empty
+                : $" {PresentatoreTavoloTuiBlackjack.FormattaCarte(mano.Carte)}";
+            Console.WriteLine($"Mano {mano.IndiceMano + 1}:{carteCompatte} -> {mano.Totale}" +
+                              $"{(mano.IsSoft ? " soft" : string.Empty)} | puntata {mano.Puntata:0.00}");
+            if (mano.Attiva)
+            {
+                ConsoleCartaWriter.WriteMano(mano.Carte);
+            }
         }
 
         Console.WriteLine($"Saldo non impegnato: {contesto.SaldoDisponibile:0.00}");
@@ -505,21 +509,6 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
         CausaEsitoRoundBlackjack.RisultatiMultipli => "risultati multipli",
         _ => causa.ToString()
     };
-
-    private static void ScriviCarte(IEnumerable<Carta> carte)
-    {
-        bool prima = true;
-        foreach (Carta carta in carte)
-        {
-            if (!prima)
-            {
-                Console.Write(" | ");
-            }
-
-            ConsoleCartaWriter.Write(carta);
-            prima = false;
-        }
-    }
 
     private static bool ProvaLeggereImporto(string testo, out decimal importo) =>
         decimal.TryParse(
