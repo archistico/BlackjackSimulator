@@ -24,6 +24,14 @@ Partita guidata in console:
 dotnet run --project src/BlackjackSimulator.Console -- gioca
 ```
 
+Durante il turno le carte sono disegnate in ASCII art e l'assistente può mostrare il consiglio con i valori attesi:
+
+![Turno di gioco nella CLI: fante del banco e carta coperta, mano da 20 del giocatore e consiglio con i valori attesi](docs/images/cli-turno.png)
+
+A fine round sono mostrate tutte le mani, comprese quelle nate da uno split:
+
+![Esito di un round nella CLI: banco sballato e due mani vinte dopo lo split di una coppia di 8](docs/images/cli-split.png)
+
 Alcuni comandi utili:
 
 ```powershell
