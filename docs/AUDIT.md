@@ -17,13 +17,13 @@ Registro dei difetti trovati nell'analisi completa del 30 dicembre 2026 (commit 
 | A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | **Corretto** |
 | A8 | Media | Assicurazione proposta senza saldo | eseguita | **Corretto** |
 | A9 | Media | Il report controlla la cartella solo alla fine | lettura | **Corretto** |
-| A10 | Media | Errore standard degli indici Hi-Lo non appaiato | lettura | Aperto |
-| A11 | Bassa | Differenze di modello e codice duplicato | lettura | Aperto |
+| A10 | Media | Errore standard degli indici Hi-Lo non appaiato | eseguita | **Corretto** |
+| A11 | Bassa | Differenze di modello e codice duplicato | lettura | Parziale: corretta la coda normale |
 | A12 | Media | `validate.ps1` e `validate.sh` falliscono sul numero di test atteso | eseguita | **Corretto** |
 
 ## Corretti
 
-I test di regressione sono in `tests/BlackjackSimulator.Core.Tests/CorrezioniAuditTests.cs`, con il prefisso dell'ID.
+I test di regressione sono in `tests/BlackjackSimulator.Core.Tests/CorrezioniAuditTests.cs`, con il prefisso dell'ID. Quelli di A10 e A11 sono in `IndiciHiLoM14_3Tests.cs` e `RischioBankrollHiLoM15_2Tests.cs`.
 
 ### A1 - Esc al tavolo TUI
 Esc o Ctrl+Q durante una mano chiudevano il dialogo senza una scelta; ne seguiva un'eccezione che terminava la sessione. Ora il dialogo del tavolo ignora entrambi i tasti: come nella CLI, si esce tra un round e il successivo.
@@ -56,6 +56,20 @@ Dopo una puntata pari al saldo l'assicurazione veniva proposta con massimo 0 e l
 
 ### A9 - Cartella del report
 La cartella non vuota era rifiutata solo dopo tutte le simulazioni. Ora `EsportatoreReportDidattico.VerificaDestinazione` la controlla prima di iniziare, e rifiuta anche un percorso che è un file.
+
+### A10 - Errore standard degli indici
+`ValutatorePuntoIndiceHiLoBlackjack` sommava in quadratura gli errori delle due azioni come se fossero indipendenti, ma le stime usano gli stessi campioni. Ora usa l'errore della differenza appaiata, `RisultatoValoreAttesoCondizionatoHiLoBlackjack.ErroreStandardDifferenza`.
+
+Confronto con la dispersione reale su 100 ripetizioni da 40 campioni (1 mazzo, 26 carte residue, RC 0):
+
+| Mano | Dispersione reale | Stima nuova | Stima vecchia |
+|---|---|---|---|
+| 16 contro 7 | 0,0185 | 0,0192 | 0,0145 |
+| 16 contro 9 | 0,0120 | 0,0125 | 0,0121 |
+| 12 contro 4 | 0,0127 | 0,0125 | 0,0165 |
+| 11 contro 9 | 0,0148 | 0,0133 | 0,0233 |
+
+Gli EV e gli indici trovati non cambiano; possono cambiare gli intervalli di confidenza e il giudizio `Affidabilita` degli indici generati per campionamento.
 
 ### A12 - Conteggio dei test nella validazione
 `validate.ps1` e `validate.sh` pretendevano esattamente 1092 casi di test, già superati al commit di partenza. Ora richiedono un minimo: aggiungere test non rompe più la validazione, toglierne sì.
@@ -91,14 +105,12 @@ Fatto: i risultati riportano `PenetrazioneEffettivaMedia` e `MescolamentiAnticip
 
 Resta: ridurre la riserva, oggi pari a 30 carte per postazione con 4 mani. Cambierebbe tutti i risultati a pochi mazzi e richiede di gestire l'esaurimento del sabot a metà round.
 
-### A10 - Errore standard degli indici
-`ValutatorePuntoIndiceHiLoBlackjack` somma in quadratura gli errori delle due azioni, ma le stime usano gli stessi campioni. Proposta: calcolare l'errore sulla differenza appaiata.
-
 ### A11 - Altri punti
 - L'EV condizionato al conteggio ottimizza le scelte successive conoscendo tutta la composizione: Hit e Split risultano leggermente sopravvalutati.
 - Il calcolatore dello split distribuisce la seconda carta della seconda mano più tardi del motore di gioco.
-- La coda normale in `CalcolatoreRischioBankrollHiLoBlackjack` perde precisione per valori estremi.
 - `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round.
+
+Fatto: la distribuzione normale di `CalcolatoreRischioBankrollHiLoBlackjack` è ora precisa anche nelle code, dove prima una probabilità molto piccola poteva risultare zero o dimezzata.
 
 ## Controlli positivi
 

@@ -43,6 +43,7 @@ public sealed class CalcolatoreValoreAttesoCondizionatoHiLoBlackjack
 
         var cacheEv = new Dictionary<ChiaveComposizione, IReadOnlyDictionary<AzioneGiocatoreBlackjack, double>>();
         var accumulatori = new Dictionary<AzioneGiocatoreBlackjack, AccumulatoreMomenti>();
+        Dictionary<(AzioneGiocatoreBlackjack, AzioneGiocatoreBlackjack), double>? erroriDifferenze = null;
         int numeroCampioni;
         double? massaEnumerata;
 
@@ -92,12 +93,16 @@ public sealed class CalcolatoreValoreAttesoCondizionatoHiLoBlackjack
                 }
             }
 
+            var campioni = new List<(IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> Valori, int Frequenza)>(frequenze.Count);
             foreach ((ComposizioneSabotBlackjack composizione, int frequenza) in frequenze.Values)
             {
                 IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> valori =
                     LeggiOCalcolaEv(composizione, richiesta, vincoli, cacheEv);
                 Aggiungi(accumulatori, valori, frequenza, frequenza);
+                campioni.Add((valori, frequenza));
             }
+
+            erroriDifferenze = CalcolaErroriDifferenze(campioni, numeroCampioni);
         }
 
         if (accumulatori.Count == 0)
@@ -133,7 +138,8 @@ public sealed class CalcolatoreValoreAttesoCondizionatoHiLoBlackjack
             numeroCampioni,
             cacheEv.Count,
             modello.NumeroStati,
-            massaEnumerata);
+            massaEnumerata,
+            erroriDifferenze);
     }
 
     private IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> LeggiOCalcolaEv(
@@ -217,6 +223,36 @@ public sealed class CalcolatoreValoreAttesoCondizionatoHiLoBlackjack
 
             accumulatore!.Aggiungi(valore, peso, ripetizioni);
         }
+    }
+
+    /// <summary>
+    /// Errore standard della differenza media tra ogni coppia di azioni. Le azioni sono valutate
+    /// sulle stesse composizioni, quindi conta la varianza delle differenze, non la somma delle varianze.
+    /// </summary>
+    private static Dictionary<(AzioneGiocatoreBlackjack, AzioneGiocatoreBlackjack), double> CalcolaErroriDifferenze(
+        IReadOnlyList<(IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> Valori, int Frequenza)> campioni,
+        int numeroCampioni)
+    {
+        var errori = new Dictionary<(AzioneGiocatoreBlackjack, AzioneGiocatoreBlackjack), double>();
+        AzioneGiocatoreBlackjack[] azioni = campioni[0].Valori.Keys.ToArray();
+        foreach (AzioneGiocatoreBlackjack prima in azioni)
+        {
+            foreach (AzioneGiocatoreBlackjack seconda in azioni)
+            {
+                double media = campioni.Sum(campione =>
+                    campione.Frequenza * (campione.Valori[prima] - campione.Valori[seconda])) / numeroCampioni;
+                double scarti = campioni.Sum(campione =>
+                {
+                    double scarto = campione.Valori[prima] - campione.Valori[seconda] - media;
+                    return campione.Frequenza * scarto * scarto;
+                });
+                errori[(prima, seconda)] = numeroCampioni > 1
+                    ? Math.Sqrt(scarti / (numeroCampioni - 1d) / numeroCampioni)
+                    : 0d;
+            }
+        }
+
+        return errori;
     }
 
     private static double Rapporto(BigInteger numeratore, BigInteger denominatore) =>

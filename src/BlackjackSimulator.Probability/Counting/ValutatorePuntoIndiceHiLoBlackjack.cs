@@ -76,15 +76,13 @@ public sealed class ValutatorePuntoIndiceHiLoBlackjack : IValutatorePuntoIndiceH
                     "Il motore M14.2 non ha restituito entrambe le azioni richieste.");
             }
 
-            double? erroreDifferenza = null;
+            double? erroreDifferenza = risultato.ErroreStandardDifferenza(
+                richiesta.AzioneDeviazione,
+                richiesta.AzioneBase);
             double? inferiore = null;
             double? superiore = null;
-            if (baseStat.ErroreStandardStima is not null &&
-                deviazioneStat.ErroreStandardStima is not null)
+            if (erroreDifferenza is not null)
             {
-                erroreDifferenza = Math.Sqrt(
-                    (baseStat.ErroreStandardStima.Value * baseStat.ErroreStandardStima.Value) +
-                    (deviazioneStat.ErroreStandardStima.Value * deviazioneStat.ErroreStandardStima.Value));
                 double differenza = deviazioneStat.Media - baseStat.Media;
                 inferiore = differenza - (Z95 * erroreDifferenza.Value);
                 superiore = differenza + (Z95 * erroreDifferenza.Value);

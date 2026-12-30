@@ -8,6 +8,7 @@ namespace BlackjackSimulator.Probability.Counting;
 public sealed class CalcolatoreRischioBankrollHiLoBlackjack
 {
     private const double Z95 = 1.959963984540054d;
+    private const double SogliaCoda = 3d;
     private const string IpotesiModello =
         "Monte Carlo con incrementi gaussiani indipendenti e stazionari derivati dai primi due momenti M15.1; " +
         "rovina osservata a passi discreti e assorbente. Le stime browniane sono approssimazioni continue, " +
@@ -201,30 +202,46 @@ public sealed class CalcolatoreRischioBankrollHiLoBlackjack
 
     private static double DistribuzioneNormaleStandard(double valore)
     {
-        if (valore < 0d)
+        // Le code si calcolano direttamente: 1 - (1 - coda) perderebbe ogni cifra significativa.
+        if (valore < -SogliaCoda)
         {
-            return 1d - DistribuzioneNormaleStandard(-valore);
+            return Densita(valore) * RapportoDiMills(-valore);
         }
 
-        const double p = 0.2316419d;
-        double t = 1d / (1d + (p * valore));
-        double densita = Math.Exp(-0.5d * valore * valore) / Math.Sqrt(2d * Math.PI);
-        double polinomio = t * (0.319381530d + t * (-0.356563782d + t *
-            (1.781477937d + t * (-1.821255978d + (t * 1.330274429d)))));
-        return 1d - (densita * polinomio);
+        if (valore > SogliaCoda)
+        {
+            return 1d - (Densita(valore) * RapportoDiMills(valore));
+        }
+
+        // Serie di Marsaglia: Phi(x) = 1/2 + phi(x) * (x + x^3/3 + x^5/(3*5) + ...).
+        double termine = valore;
+        double somma = valore;
+        for (int divisore = 3; Math.Abs(termine) > 1e-17; divisore += 2)
+        {
+            termine *= valore * valore / divisore;
+            somma += termine;
+        }
+
+        return 0.5d + (Densita(valore) * somma);
     }
 
-    private static double LogDistribuzioneNormaleStandard(double valore)
+    private static double LogDistribuzioneNormaleStandard(double valore) =>
+        valore < -SogliaCoda
+            ? (-0.5d * valore * valore) - (0.5d * Math.Log(2d * Math.PI)) + Math.Log(RapportoDiMills(-valore))
+            : Math.Log(DistribuzioneNormaleStandard(valore));
+
+    private static double Densita(double valore) =>
+        Math.Exp(-0.5d * valore * valore) / Math.Sqrt(2d * Math.PI);
+
+    /// <summary>Coda superiore divisa per la densita, con frazione continua; valida oltre la soglia.</summary>
+    private static double RapportoDiMills(double valore)
     {
-        if (valore >= -8d)
+        double denominatore = valore;
+        for (int indice = 100; indice >= 1; indice--)
         {
-            return Math.Log(DistribuzioneNormaleStandard(valore));
+            denominatore = valore + (indice / denominatore);
         }
 
-        double quadrato = valore * valore;
-        double correzione = 1d - (1d / quadrato) + (3d / (quadrato * quadrato)) -
-            (15d / (quadrato * quadrato * quadrato));
-        return (-0.5d * quadrato) - Math.Log(-valore) - (0.5d * Math.Log(2d * Math.PI)) +
-            Math.Log(correzione);
+        return 1d / denominatore;
     }
 }

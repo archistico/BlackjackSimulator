@@ -17,6 +17,8 @@ public sealed record StatisticaValoreAttesoCondizionatoHiLoBlackjack(
 
 public sealed class RisultatoValoreAttesoCondizionatoHiLoBlackjack
 {
+    private readonly IReadOnlyDictionary<(AzioneGiocatoreBlackjack, AzioneGiocatoreBlackjack), double>? _erroriDifferenze;
+
     internal RisultatoValoreAttesoCondizionatoHiLoBlackjack(
         RichiestaValoreAttesoCondizionatoHiLoBlackjack richiesta,
         MetodoIntegrazioneEvCondizionatoHiLoBlackjack metodo,
@@ -26,8 +28,10 @@ public sealed class RisultatoValoreAttesoCondizionatoHiLoBlackjack
         int numeroCampioni,
         int composizioniDistinteValutate,
         BigInteger numeroComposizioniPosteriori,
-        double? massaPosterioreEnumerata)
+        double? massaPosterioreEnumerata,
+        IReadOnlyDictionary<(AzioneGiocatoreBlackjack, AzioneGiocatoreBlackjack), double>? erroriDifferenze)
     {
+        _erroriDifferenze = erroriDifferenze;
         Richiesta = richiesta;
         Metodo = metodo;
         Posteriori = posteriori;
@@ -68,6 +72,13 @@ public sealed class RisultatoValoreAttesoCondizionatoHiLoBlackjack
     public BigInteger NumeroComposizioniPosteriori { get; }
 
     public double? MassaPosterioreEnumerata { get; }
+
+    /// <summary>
+    /// Errore standard della differenza di EV tra due azioni, calcolato sugli stessi campioni;
+    /// <c>null</c> con il metodo esatto, che non ha errore campionario.
+    /// </summary>
+    public double? ErroreStandardDifferenza(AzioneGiocatoreBlackjack prima, AzioneGiocatoreBlackjack seconda) =>
+        _erroriDifferenze is null ? null : _erroriDifferenze[(prima, seconda)];
 
     public StatisticaValoreAttesoCondizionatoHiLoBlackjack this[AzioneGiocatoreBlackjack azione] =>
         Statistiche[azione];

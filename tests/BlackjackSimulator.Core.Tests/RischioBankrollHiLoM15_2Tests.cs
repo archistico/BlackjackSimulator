@@ -132,6 +132,21 @@ public sealed class RischioBankrollHiLoM15_2Tests
         Assert.Equal(0.3173105d, risultato.ProbabilitaRovinaBrownianaOrizzonte, precision: 5);
     }
 
+    /// <summary>Audit A11: senza deriva il rischio e erfc(d / sqrt(2)), anche nelle code estreme.</summary>
+    [Theory]
+    [InlineData(1d, 0.31731050786291415)]
+    [InlineData(2.9d, 0.0037316266007680764)]
+    [InlineData(3.1d, 0.0019352064264367124)]
+    [InlineData(6d, 1.973175290075403e-09)]
+    [InlineData(10d, 1.523970604832119e-23)]
+    public void RischioBrowniano_ConservaLaPrecisioneNelleCode(double distanza, double atteso)
+    {
+        RisultatoRischioBankrollHiLoBlackjack risultato = Calcola(
+            CreaSpread(media: 0d, varianza: 1d), bankroll: distanza, osservazioni: 1, simulazioni: 1);
+
+        Assert.InRange(risultato.ProbabilitaRovinaBrownianaOrizzonte / atteso, 1d - 1e-10, 1d + 1e-10);
+    }
+
     [Fact]
     public void RischioBrownianoAsintotico_UsaDerivaVarianzaEDistanza()
     {

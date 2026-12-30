@@ -396,6 +396,40 @@ public sealed class IndiciHiLoM14_3Tests
             CreaVincoli());
     }
 
+    /// <summary>Audit A10: le due azioni usano gli stessi campioni e non sono indipendenti.</summary>
+    [Fact]
+    public void A10_ErroreStandardDifferenza_CorrispondeAllaDispersioneReale()
+    {
+        const int Ripetizioni = 100;
+        var richiesta = new RichiestaGenerazioneIndiceHiLoBlackjack(
+            ComposizioneSabotBlackjack.CreaStandard(1),
+            RichiestaPosterioriRangoHiLoBlackjack.CreaComposizione(
+                [CategoriaCartaBlackjack.Dieci, CategoriaCartaBlackjack.Sei, CategoriaCartaBlackjack.Sette]),
+            26,
+            new ManoProbabilitaBlackjack([CategoriaCartaBlackjack.Dieci, CategoriaCartaBlackjack.Sei]),
+            CategoriaCartaBlackjack.Sette,
+            RegoleBancoBlackjack.StaSuSoft17(),
+            AzioneGiocatoreBlackjack.Hit,
+            AzioneGiocatoreBlackjack.Stand,
+            DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInSu,
+            -1,
+            1);
+        var valutatore = new ValutatorePuntoIndiceHiLoBlackjack();
+        ValutazionePuntoIndiceHiLoBlackjack[] stime = Enumerable.Range(1, Ripetizioni)
+            .Select(seed => valutatore.Valuta(richiesta, CreaVincoli(), 0, 0, seed))
+            .ToArray();
+        double[] differenze = stime
+            .Select(stima => stima.EvAzioneDeviazione!.Value - stima.EvAzioneBase!.Value)
+            .ToArray();
+        double media = differenze.Average();
+        double dispersione = Math.Sqrt(
+            differenze.Sum(valore => (valore - media) * (valore - media)) / (Ripetizioni - 1));
+        double erroreDichiarato = stime.Average(stima => stima.ErroreStandardDifferenza!.Value);
+
+        // La somma in quadratura degli errori delle due azioni dava un rapporto di circa 0,78.
+        Assert.InRange(erroreDichiarato / dispersione, 0.87, 1.15);
+    }
+
     private static RichiestaGenerazioneIndiceHiLoBlackjack CreaRichiesta(
         AzioneGiocatoreBlackjack azioneBase = AzioneGiocatoreBlackjack.Hit,
         AzioneGiocatoreBlackjack azioneDeviazione = AzioneGiocatoreBlackjack.Stand,
