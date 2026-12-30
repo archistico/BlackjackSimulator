@@ -14,7 +14,8 @@ public sealed class ContestoDecisioneBlackjack
         decimal puntata = 1m,
         int indiceMano = 0,
         int numeroMani = 1,
-        StatoConteggioHiLo? conteggioHiLo = null)
+        StatoConteggioHiLo? conteggioHiLo = null,
+        bool bancoPescaSuSoft17 = false)
     {
         ArgumentNullException.ThrowIfNull(carteGiocatore);
         ArgumentNullException.ThrowIfNull(cartaScopertaBanco);
@@ -60,6 +61,7 @@ public sealed class ContestoDecisioneBlackjack
         IndiceMano = indiceMano;
         NumeroMani = numeroMani;
         ConteggioHiLo = conteggioHiLo;
+        BancoPescaSuSoft17 = bancoPescaSuSoft17;
 
         var mano = new ManoBlackjack(idoneaAlBlackjackNaturale: !derivataDaSplit);
         foreach (Carta carta in carte)
@@ -91,6 +93,9 @@ public sealed class ContestoDecisioneBlackjack
 
     public StatoConteggioHiLo? ConteggioHiLo { get; }
 
+    /// <summary>Vero quando il tavolo usa H17: la strategia base cambia alcune decisioni.</summary>
+    public bool BancoPescaSuSoft17 { get; }
+
     public bool IsCoppia =>
         CarteGiocatore.Count == 2 &&
         CarteGiocatore[0].Rango == CarteGiocatore[1].Rango;
@@ -116,6 +121,7 @@ public sealed class ContestoDecisioneBlackjack
             mano.Puntata,
             indice,
             round.ManiGiocatore.Count,
-            conteggioHiLo);
+            conteggioHiLo,
+            round.BancoPescaSuSoft17);
     }
 }

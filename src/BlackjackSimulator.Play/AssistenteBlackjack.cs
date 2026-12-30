@@ -144,14 +144,11 @@ public sealed class MotoreAssistenteBlackjack
             contesto.PuntataMano,
             contesto.IndiceMano,
             contesto.NumeroMani,
-            statoConteggio);
-        AzioneGiocatoreBlackjack azioneBase = contesto.BancoPescaSuSoft17
-            ? ScegliAzioneBaseH17(contestoStrategia)
-            : _strategiaBase.ScegliAzione(contestoStrategia);
+            statoConteggio,
+            contesto.BancoPescaSuSoft17);
+        AzioneGiocatoreBlackjack azioneBase = _strategiaBase.ScegliAzione(contestoStrategia);
         AzioneGiocatoreBlackjack azioneFinale = profilo == ProfiloAssistenteBlackjack.StrategiaBaseConDeviazioniHiLo
-            ? contesto.BancoPescaSuSoft17
-                ? ApplicaDeviazioniHiLo(contestoStrategia, azioneBase)
-                : _strategiaHiLo.ScegliAzione(contestoStrategia)
+            ? _strategiaHiLo.ScegliAzione(contestoStrategia)
             : azioneBase;
         bool deviazione = azioneFinale != azioneBase;
         bool mostraConteggio = profilo == ProfiloAssistenteBlackjack.StrategiaBaseConDeviazioniHiLo;
@@ -215,7 +212,7 @@ public sealed class MotoreAssistenteBlackjack
 
         if (deviazione)
         {
-            return $"La strategia base {regolaBanco} indica {DescriviAzione(azioneBase)}, ma la deviazione Hi-Lo porta a {DescriviAzione(azioneFinale)} con true count {conteggio.TrueCountIntero:+0;-0;0}.";
+            return $"La strategia base {regolaBanco} indica {DescriviAzione(azioneBase)}, ma la deviazione Hi-Lo porta a {DescriviAzione(azioneFinale)} con true count {conteggio.TrueCount:+0.00;-0.00;0.00}.";
         }
 
         return azioneFinale switch
@@ -228,154 +225,6 @@ public sealed class MotoreAssistenteBlackjack
             _ => throw new ArgumentOutOfRangeException(nameof(azioneFinale))
         };
     }
-
-    private AzioneGiocatoreBlackjack ScegliAzioneBaseH17(ContestoDecisioneBlackjack contesto)
-    {
-        int banco = ValoreStrategico(contesto.CartaScopertaBanco);
-
-        if (contesto.AzioniConsentite.Contains(AzioneGiocatoreBlackjack.Surrender) &&
-            banco == 11 &&
-            !contesto.IsSoft &&
-            ((contesto.Totale == 17) ||
-             (contesto.Totale == 15) ||
-             (contesto.IsCoppia && contesto.CarteGiocatore[0].Rango == Rango.Otto)))
-        {
-            return AzioneGiocatoreBlackjack.Surrender;
-        }
-
-        if (!contesto.IsSoft && contesto.Totale == 11 && banco == 11)
-        {
-            return PrimaConsentita(
-                contesto,
-                AzioneGiocatoreBlackjack.DoubleDown,
-                AzioneGiocatoreBlackjack.Hit);
-        }
-
-        if (contesto.IsSoft && contesto.Totale == 19 && banco == 6)
-        {
-            return PrimaConsentita(
-                contesto,
-                AzioneGiocatoreBlackjack.DoubleDown,
-                AzioneGiocatoreBlackjack.Stand);
-        }
-
-        if (contesto.IsSoft && contesto.Totale == 18 && banco == 2)
-        {
-            return PrimaConsentita(
-                contesto,
-                AzioneGiocatoreBlackjack.DoubleDown,
-                AzioneGiocatoreBlackjack.Stand);
-        }
-
-        return _strategiaBase.ScegliAzione(contesto);
-    }
-
-    private static AzioneGiocatoreBlackjack ApplicaDeviazioniHiLo(
-        ContestoDecisioneBlackjack contesto,
-        AzioneGiocatoreBlackjack azioneBase)
-    {
-        if (contesto.ConteggioHiLo is null ||
-            azioneBase == AzioneGiocatoreBlackjack.Surrender ||
-            contesto.IsSoft ||
-            azioneBase == AzioneGiocatoreBlackjack.Split)
-        {
-            return azioneBase;
-        }
-
-        int tc = contesto.ConteggioHiLo.TrueCountIntero;
-        int totale = contesto.Totale;
-        int banco = ValoreStrategico(contesto.CartaScopertaBanco);
-
-        if (totale == 16 && banco == 10 && tc >= 0)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Stand, azioneBase);
-        }
-
-        if (totale == 15 && banco == 10 && tc >= 4)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Stand, azioneBase);
-        }
-
-        if (totale == 16 && banco == 9 && tc >= 5)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Stand, azioneBase);
-        }
-
-        if (totale == 12 && banco == 3 && tc >= 2)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Stand, azioneBase);
-        }
-
-        if (totale == 12 && banco == 2 && tc >= 3)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Stand, azioneBase);
-        }
-
-        if (totale == 13 && banco == 2 && tc <= -1)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
-        }
-
-        if (totale == 13 && banco == 3 && tc <= -2)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
-        }
-
-        if (totale == 12 && banco == 4 && tc <= 0)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
-        }
-
-        if (totale == 12 && banco == 5 && tc <= -2)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
-        }
-
-        if (totale == 12 && banco == 6 && tc <= -1)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
-        }
-
-        if (totale == 11 && banco == 11 && tc >= 1)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.DoubleDown, azioneBase);
-        }
-
-        if (totale == 10 && banco == 10 && tc >= 4)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.DoubleDown, azioneBase);
-        }
-
-        if (totale == 10 && banco == 11 && tc >= 4)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.DoubleDown, azioneBase);
-        }
-
-        if (totale == 9 && banco == 2 && tc >= 1)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.DoubleDown, azioneBase);
-        }
-
-        if (totale == 9 && banco == 7 && tc >= 3)
-        {
-            return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.DoubleDown, azioneBase);
-        }
-
-        return azioneBase;
-    }
-
-    private static AzioneGiocatoreBlackjack PrimaConsentita(
-        ContestoDecisioneBlackjack contesto,
-        AzioneGiocatoreBlackjack preferita,
-        AzioneGiocatoreBlackjack fallback) =>
-        contesto.AzioniConsentite.Contains(preferita)
-            ? preferita
-            : contesto.AzioniConsentite.Contains(fallback)
-                ? fallback
-                : contesto.AzioniConsentite.First();
-
-    private static int ValoreStrategico(Carta carta) =>
-        carta.Rango == Rango.Asso ? 11 : carta.Valore;
 
     private static string DescriviAzione(AzioneGiocatoreBlackjack azione) => azione switch
     {

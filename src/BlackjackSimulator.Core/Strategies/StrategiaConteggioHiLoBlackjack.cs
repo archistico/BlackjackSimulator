@@ -4,7 +4,7 @@ using BlackjackSimulator.Core.Cards;
 namespace BlackjackSimulator.Core.Strategies;
 
 /// <summary>
-/// Strategia base S17 multi-deck con un insieme didattico di deviazioni Hi-Lo.
+/// Strategia base multi-deck (S17 o H17 secondo il tavolo) con un insieme didattico di deviazioni Hi-Lo.
 /// Non include assicurazione, che verra modellata in una milestone successiva.
 /// </summary>
 public sealed class StrategiaConteggioHiLoBlackjack : IStrategiaGiocoBlackjack
@@ -65,7 +65,9 @@ public sealed class StrategiaConteggioHiLoBlackjack : IStrategiaGiocoBlackjack
             return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
         }
 
-        if (totale == 12 && banco == 4 && tc <= 0)
+        // Il troncamento accorpa a 0 tutti i true count tra -1 e +1: per l'indice zero
+        // serve il valore reale, altrimenti si pescherebbe anche a conteggio positivo.
+        if (totale == 12 && banco == 4 && contesto.ConteggioHiLo.TrueCount < 0d)
         {
             return PrimaConsentita(contesto, AzioneGiocatoreBlackjack.Hit, azioneBase);
         }

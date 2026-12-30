@@ -4,19 +4,26 @@ using BlackjackSimulator.Core.Cards;
 namespace BlackjackSimulator.Core.Strategies;
 
 /// <summary>
-/// Prima strategia base tabellare educativa per tavoli multi-deck S17 con DAS.
+/// Strategia base tabellare educativa per tavoli multi-deck con DAS.
+/// La tabella di partenza e S17; con H17 si applicano le differenze di <see cref="ScegliDifferenzaH17"/>.
 /// La strategia usa soltanto le azioni offerte dal motore e applica fallback
 /// conservativi quando una regola del tavolo disabilita split, double o surrender.
 /// </summary>
 public sealed class StrategiaBaseBlackjack : IStrategiaGiocoBlackjack
 {
-    public string Nome => "Base tabellare S17 multi-deck";
+    public string Nome => "Base tabellare multi-deck";
 
     public AzioneGiocatoreBlackjack ScegliAzione(ContestoDecisioneBlackjack contesto)
     {
         ArgumentNullException.ThrowIfNull(contesto);
 
         int valoreBanco = ValoreStrategico(contesto.CartaScopertaBanco);
+        if (contesto.BancoPescaSuSoft17 &&
+            ScegliDifferenzaH17(contesto, valoreBanco) is { } azioneH17)
+        {
+            return azioneH17;
+        }
+
         bool splitDisponibile = Consente(contesto, AzioneGiocatoreBlackjack.Split);
         bool coppiaOtto = contesto.IsCoppia && contesto.CarteGiocatore[0].Rango == Rango.Otto;
 
@@ -43,6 +50,28 @@ public sealed class StrategiaBaseBlackjack : IStrategiaGiocoBlackjack
         return contesto.IsSoft
             ? ScegliPerManoSoft(contesto, valoreBanco)
             : ScegliPerManoHard(contesto, valoreBanco);
+    }
+
+    private static AzioneGiocatoreBlackjack? ScegliDifferenzaH17(
+        ContestoDecisioneBlackjack contesto,
+        int banco)
+    {
+        if (!contesto.IsSoft && banco == 11)
+        {
+            bool coppiaOtto = contesto.IsCoppia && contesto.CarteGiocatore[0].Rango == Rango.Otto;
+            if ((contesto.Totale is 15 or 17 || coppiaOtto) &&
+                Consente(contesto, AzioneGiocatoreBlackjack.Surrender))
+            {
+                return AzioneGiocatoreBlackjack.Surrender;
+            }
+
+            return contesto.Totale == 11 ? DoubleOppureHit(contesto) : null;
+        }
+
+        bool raddoppioSoft = contesto.IsSoft &&
+            ((contesto.Totale == 19 && banco == 6) ||
+             (contesto.Totale == 18 && banco == 2));
+        return raddoppioSoft ? DoubleOppureStand(contesto) : null;
     }
 
     private static AzioneGiocatoreBlackjack ScegliPerManoHard(

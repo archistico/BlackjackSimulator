@@ -116,7 +116,8 @@ public sealed class ConteggioHiLoTests
     [InlineData(Rango.Cinque, Rango.Cinque, Rango.Dieci, 4, AzioneGiocatoreBlackjack.DoubleDown)]
     [InlineData(Rango.Cinque, Rango.Quattro, Rango.Due, 1, AzioneGiocatoreBlackjack.DoubleDown)]
     [InlineData(Rango.Dieci, Rango.Tre, Rango.Due, -1, AzioneGiocatoreBlackjack.Hit)]
-    [InlineData(Rango.Dieci, Rango.Due, Rango.Quattro, 0, AzioneGiocatoreBlackjack.Hit)]
+    [InlineData(Rango.Dieci, Rango.Due, Rango.Quattro, 0, AzioneGiocatoreBlackjack.Stand)]
+    [InlineData(Rango.Dieci, Rango.Due, Rango.Quattro, -1, AzioneGiocatoreBlackjack.Hit)]
     public void StrategiaConteggio_ApplicaLeDeviazioniPrincipali(
         Rango prima,
         Rango seconda,
@@ -172,7 +173,7 @@ public sealed class ConteggioHiLoTests
             8);
 
         Assert.Equal(3, risultati.Count);
-        Assert.Equal("Base tabellare S17 multi-deck", risultati[0].NomeStrategiaGioco);
+        Assert.Equal("Base tabellare multi-deck", risultati[0].NomeStrategiaGioco);
         Assert.Equal("Hi-Lo con deviazioni principali", risultati[1].NomeStrategiaGioco);
         Assert.Contains("Hi-Lo 1-8", risultati[2].NomeStrategiaPuntata);
     }

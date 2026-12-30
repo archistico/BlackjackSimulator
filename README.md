@@ -69,5 +69,6 @@ Il controllo completo comprende build, test e riferimenti numerici. La procedura
 - [Validazione](docs/VALIDATION.md)
 - [Riferimenti](docs/REFERENCES.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Audit del codice](docs/AUDIT.md)
 
 I dataset JSON in `docs/data` sono input versionati della validazione automatica e vanno modificati solo insieme ai relativi contratti e test.

@@ -38,6 +38,8 @@ public sealed class RoundBlackjack
         _decisioniSolaLettura = _decisioniGiocatore.AsReadOnly();
     }
 
+    public bool BancoPescaSuSoft17 => _regole.RegoleBanco.PescaSuSoft17;
+
     public StatoRoundBlackjack Stato { get; private set; } = StatoRoundBlackjack.NonAvviato;
 
     public int CarteRimanenti => _sorgenteCarte.CarteRimanenti;

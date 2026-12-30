@@ -1,0 +1,97 @@
+# Audit del codice
+
+Registro dei difetti trovati nell'analisi completa del 30 dicembre 2026 (commit di partenza `2685234`) e del loro stato. Serve a riprendere il lavoro senza altro contesto: aggiornare lo stato quando un punto viene chiuso.
+
+**Verifica**: *eseguita* = difetto riprodotto eseguendo il codice; *lettura* = dedotto dal codice, da riprodurre prima di correggere.
+
+## Riepilogo
+
+| ID | Gravità | Difetto | Verifica | Stato |
+|---|---|---|---|---|
+| A1 | Alta | Esc al tavolo TUI interrompe la partita | eseguita | **Corretto** |
+| A2 | Alta | EV esatto quasi mai disponibile sulle coppie | eseguita | Aperto |
+| A3 | Alta | Con H17 i simulatori giocano la strategia S17 | eseguita | **Corretto** |
+| A4 | Alta | Indice Hi-Lo 12 contro 4 applicato fino a TC +1 | eseguita | **Corretto** |
+| A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | Aperto |
+| A6 | Media | "Margine banco" calcolato sul totale puntato | eseguita | Aperto |
+| A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | Aperto |
+| A8 | Media | Assicurazione proposta senza saldo | lettura | Aperto |
+| A9 | Media | Il report controlla la cartella solo alla fine | lettura | Aperto |
+| A10 | Media | Errore standard degli indici Hi-Lo non appaiato | lettura | Aperto |
+| A11 | Bassa | Differenze di modello e codice duplicato | lettura | Aperto |
+| A12 | Media | `validate.ps1` e `validate.sh` falliscono sul numero di test atteso | eseguita | Aperto |
+
+## Corretti
+
+I test di regressione sono in `tests/BlackjackSimulator.Core.Tests/CorrezioniAuditTests.cs`, con il prefisso dell'ID.
+
+### A1 - Esc al tavolo TUI
+Esc o Ctrl+Q durante una mano chiudevano il dialogo senza una scelta; ne seguiva un'eccezione che terminava la sessione. Ora il dialogo del tavolo ignora entrambi i tasti: come nella CLI, si esce tra un round e il successivo.
+
+### A3 - Strategia H17
+Le differenze H17 esistevano solo nell'assistente. Ora `ContestoDecisioneBlackjack.BancoPescaSuSoft17` porta la regola del tavolo alla strategia, e `StrategiaBaseBlackjack` applica le differenze per simulatori, report, dashboard e assistente. L'assistente non ha più copie proprie della tabella H17 e delle deviazioni Hi-Lo.
+
+- Il nome della strategia è diventato `Base tabellare multi-deck` (prima conteneva `S17`): cambia anche nei CSV e nei report.
+- I risultati simulati con H17 non sono confrontabili con quelli precedenti; quelli S17 della strategia base non cambiano.
+- Gli indici Hi-Lo restano quelli S17 anche con H17.
+
+### A4 - Indice Hi-Lo 12 contro 4
+La regola `tc <= 0` sul true count troncato faceva pescare per ogni TC reale sotto +1. Il pareggio calcolato con l'EV esatto (3 mazzi residui, S17) è circa 0,03; a TC +0,67 l'errore costava circa 0,0095 unità. Ora si pesca solo con TC reale negativo.
+
+- Il catalogo e `docs/data/M14_3_M6_INDEX_REFERENCE_DATASET.json` mantengono indice 0, con una nota sul true count reale.
+- Il messaggio dell'assistente sulle deviazioni mostra il true count reale con due decimali.
+- Residuo: 16 contro 10 (`tc >= 0`) sta già da TC reale -1, con pareggio a circa -0,14. L'effetto è piccolo; valutare insieme alla scelta generale tra troncamento e arrotondamento per difetto.
+
+## Aperti
+
+### A2 - EV esatto sulle coppie
+`AdapterValoreAttesoOsservabileBlackjack`, `ConfigurazioneAdapterEvOsservabileBlackjack.BudgetStatiPredefinito`.
+Provate 7 coppie contro 2, 6 e 10 con 1 e 6 mazzi, S17 e massimo 4 mani: EV disponibile in 3 casi su 42, tutti con gli Assi. Lo split supera la sua metà del budget (500.000 stati); le coppie di 10 non sono supportate con più di 2 mani. Il fallback scarta anche gli EV di Hit, Stand e Double già calcolati.
+Proposta: esporre gli EV parziali indicando che lo split manca, poi rendere più efficiente il calcolo. Alzare solo il budget non basta: un calcolo con 6 mazzi e 2 mani non è terminato in 200 secondi.
+
+### A5 - Penetrazione effettiva
+`DeveMescolare` in `RunnerSessioneBlackjack`, `RunnerSessioneCasinoBlackjack`, `SessioneInterattivaBlackjack`. La riserva di sicurezza anticipa il mescolamento. Con taglio al 75%:
+
+| Scenario | Penetrazione effettiva media |
+|---|---|
+| 1 mazzo, 1 giocatore | 49% |
+| 2 mazzi, 1 giocatore | 74% |
+| 2 mazzi, 3 giocatori (casino) | 19% |
+| 6 mazzi, 3 giocatori (casino) | 73% |
+| 6 mazzi, 5 giocatori (casino) | 54% |
+| 6 mazzi, 7 giocatori (casino) | 36% |
+
+I confronti tra numeri di mazzi mescolano quindi due effetti. Proposta: riportare la penetrazione effettiva nei risultati e rivedere la riserva, oggi pari a 30 carte per postazione con 4 mani.
+
+### A6 - Definizione del margine
+`RisultatoSessioneBlackjack.MargineBancoOsservato` e `Rtp` dividono per il totale puntato, compresi raddoppi e split. Il valore è circa il 12% più basso del margine per puntata iniziale, quello pubblicato di solito. Proposta: aggiungere il margine per puntata iniziale e distinguere le etichette.
+
+### A7 - Coppie senza DAS
+`StrategiaBaseBlackjack.ScegliAzione` deduce il DAS dalla disponibilità del raddoppio sulla coppia iniziale. Con il DAS disabilitato, 4-4 contro 5 viene diviso (EV 0,095) invece di raddoppiato (0,162), con 1 mazzo e 2 mani. Dalla lettura vale anche per 2-2 e 3-3 contro 2 e 3 e per 6-6 contro 2. CLI e TUI oggi non espongono questa regola. Proposta: portarla nel contesto di decisione, come per H17.
+
+### A8 - Assicurazione senza saldo
+`SessioneInterattivaBlackjack`: dopo una puntata pari al saldo l'offerta compare con massimo 0. Se il consiglio è di assicurarsi, `FeedbackAssicurazioneBlackjack.SceltaConforme` segna errore anche se non c'era scelta.
+
+### A9 - Cartella del report
+`EsportatoreReportDidattico.Scrivi` rifiuta una cartella non vuota solo dopo tutte le simulazioni. Proposta: controllarla prima di `GeneratoreDatasetReportDidattico.Genera`.
+
+### A10 - Errore standard degli indici
+`ValutatorePuntoIndiceHiLoBlackjack` somma in quadratura gli errori delle due azioni, ma le stime usano gli stessi campioni. Proposta: calcolare l'errore sulla differenza appaiata.
+
+### A11 - Altri punti
+- L'EV condizionato al conteggio ottimizza le scelte successive conoscendo tutta la composizione: Hit e Split risultano leggermente sopravvalutati.
+- Il calcolatore dello split distribuisce la seconda carta della seconda mano più tardi del motore di gioco.
+- La coda normale in `CalcolatoreRischioBankrollHiLoBlackjack` perde precisione per valori estremi.
+- `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round; `DeveMescolare` è ripetuto in tre classi.
+
+### A12 - Conteggio dei test nella validazione
+`scripts/validate.ps1` (e `validate.sh`) pretende esattamente 1092 casi di test. Erano già 1103 al commit di partenza e sono 1126 dopo le correzioni A1, A3 e A4, quindi `validate.ps1` termina con errore pur avendo superato tutti i controlli precedenti (`validate.sh` non è stato eseguito). Proposta: sostituire l'uguaglianza con un minimo.
+
+## Controlli positivi
+
+- Margine della strategia base con 6 mazzi e S17, su 28 milioni di round: 0,41% ± 0,02 per puntata iniziale, in linea con il valore atteso di circa 0,4%.
+- Alla lettura risultano corretti mescolamento, pagamenti, peek, assicurazione, distribuzione del banco e side bet.
+
+## Non coperto
+
+Modelli di dati di rischio, sizing e varianza, testi di aiuto e alcuni file secondari della console non sono stati letti a fondo. Manca una partita completa nella TUI su terminale reale.

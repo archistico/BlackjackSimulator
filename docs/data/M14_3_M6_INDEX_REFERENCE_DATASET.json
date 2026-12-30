@@ -74,7 +74,8 @@
       "baseAction": "Stand",
       "deviationAction": "Hit",
       "direction": "DeviazioneDaIndiceInGiu",
-      "index": 0
+      "index": 0,
+      "note": "Applicato al true count reale, solo se strettamente negativo."
     },
     {
       "id": "hard-12-vs-5",

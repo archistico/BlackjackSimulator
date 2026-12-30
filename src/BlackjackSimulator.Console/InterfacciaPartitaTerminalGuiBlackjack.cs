@@ -239,7 +239,7 @@ internal sealed class InterfacciaPartitaTerminalGuiBlackjack : IInterfacciaParti
         bool suggerimentoRichiesto = false;
         bool mostraAutomaticamente = assistente.Modalita == ModalitaAssistenteBlackjack.Assistito;
 
-        var dialogo = new Dialog(
+        var dialogo = new DialogoSceltaObbligatoria(
             $"TAVOLO BLACKJACK - ROUND {contesto.NumeroRound} - MANO {contesto.IndiceMano + 1}/{contesto.NumeroMani}",
             0,
             0);
@@ -405,6 +405,21 @@ internal sealed class InterfacciaPartitaTerminalGuiBlackjack : IInterfacciaParti
             "FINE SESSIONE",
             PresentatoreTavoloTuiBlackjack.CreaRiepilogoFine(riepilogo),
             "Torna al menu");
+    }
+
+    /// <summary>
+    /// Durante una mano attiva la scelta e obbligatoria: Esc e il tasto di uscita
+    /// non devono chiudere il dialogo e interrompere la sessione.
+    /// </summary>
+    private sealed class DialogoSceltaObbligatoria : Dialog
+    {
+        public DialogoSceltaObbligatoria(string titolo, int larghezza, int altezza)
+            : base(titolo, larghezza, altezza)
+        {
+        }
+
+        public override bool ProcessKey(KeyEvent evento) =>
+            evento.Key == Key.Esc || evento.Key == Application.QuitKey || base.ProcessKey(evento);
     }
 
     private static TextView CreaTesto(string testo) => new()

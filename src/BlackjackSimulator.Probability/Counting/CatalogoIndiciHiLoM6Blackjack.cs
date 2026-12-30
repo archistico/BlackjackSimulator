@@ -21,7 +21,8 @@ public static class CatalogoIndiciHiLoM6Blackjack
             Crea("hard-12-vs-2", 12, CategoriaCartaBlackjack.Due, AzioneGiocatoreBlackjack.Hit, AzioneGiocatoreBlackjack.Stand, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInSu, 3),
             Crea("hard-13-vs-2", 13, CategoriaCartaBlackjack.Due, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, -1),
             Crea("hard-13-vs-3", 13, CategoriaCartaBlackjack.Tre, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, -2),
-            Crea("hard-12-vs-4", 12, CategoriaCartaBlackjack.Quattro, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, 0),
+            Crea("hard-12-vs-4", 12, CategoriaCartaBlackjack.Quattro, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, 0,
+                "Indice didattico M6 sul true count reale: la strategia pesca solo sotto zero, senza troncamento."),
             Crea("hard-12-vs-5", 12, CategoriaCartaBlackjack.Cinque, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, -2),
             Crea("hard-12-vs-6", 12, CategoriaCartaBlackjack.Sei, AzioneGiocatoreBlackjack.Stand, AzioneGiocatoreBlackjack.Hit, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInGiu, -1),
             Crea("hard-11-vs-a", 11, CategoriaCartaBlackjack.Asso, AzioneGiocatoreBlackjack.Hit, AzioneGiocatoreBlackjack.DoubleDown, DirezioneIndiceHiLoBlackjack.DeviazioneDaIndiceInSu, 1),
@@ -52,7 +53,8 @@ public static class CatalogoIndiciHiLoM6Blackjack
         AzioneGiocatoreBlackjack azioneBase,
         AzioneGiocatoreBlackjack deviazione,
         DirezioneIndiceHiLoBlackjack direzione,
-        int indice) => new(
+        int indice,
+        string nota = "Indice didattico M6 con true count troncato verso zero.") => new(
             id,
             totale,
             banco,
@@ -60,5 +62,5 @@ public static class CatalogoIndiciHiLoM6Blackjack
             deviazione,
             direzione,
             indice,
-            "Indice didattico M6 con true count troncato verso zero.");
+            nota);
 }
