@@ -43,7 +43,8 @@ public static class EsportatoreCsvSessioniBlackjack
         "penetrazione_effettiva_media",
         "mescolamenti_anticipati",
         "totale_puntate_iniziali",
-        "margine_banco_puntata_iniziale"
+        "margine_banco_puntata_iniziale",
+        "rimescolamenti_scarti"
     ];
 
     public static string Esporta(IEnumerable<RisultatoSessioneBlackjack> risultati)
@@ -93,7 +94,8 @@ public static class EsportatoreCsvSessioniBlackjack
                 risultato.PenetrazioneEffettivaMedia is double penetrazione ? Formatta(penetrazione) : string.Empty,
                 Formatta(risultato.MescolamentiAnticipati),
                 Formatta(risultato.TotalePuntateIniziali),
-                Formatta(risultato.MargineBancoPerPuntataIniziale)
+                Formatta(risultato.MargineBancoPerPuntataIniziale),
+                Formatta(risultato.RimescolamentiScarti)
             ];
             csv.AppendLine(string.Join(',', valori));
         }

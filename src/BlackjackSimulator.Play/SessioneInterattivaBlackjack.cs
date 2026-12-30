@@ -32,6 +32,12 @@ public sealed class SessioneInterattivaBlackjack
         var assistente = new MotoreAssistenteBlackjack();
         var roundTrascritti = new List<TrascrizioneRoundBlackjack>();
         int mescolamenti = 0;
+        sabot.AlRimescolamentoScarti += () =>
+        {
+            contatore.DimenticaScarti();
+            registroVisibili.DimenticaScarti();
+            interfaccia.MostraRimescolamentoScarti(sabot.CarteRimanenti);
+        };
         bool uscitaRichiesta = false;
 
         interfaccia.MostraInizioSessione(CreaInformazioniInizio(configurazione));
@@ -44,7 +50,7 @@ public sealed class SessioneInterattivaBlackjack
             bool mescolatoPrimaDelRound = roundTrascritti.Count == 0;
             if (PoliticaMescolamentoBlackjack.DeveMescolare(
                     sabot,
-                    PoliticaMescolamentoBlackjack.RiservaPartitaSingola(configurazione.Regole.RegoleRound)))
+                    PoliticaMescolamentoBlackjack.Riserva(numeroPostazioni: 1)))
             {
                 Mescola(sabot, random, contatore, registroVisibili, interfaccia, ref mescolamenti);
                 mescolatoPrimaDelRound = true;
@@ -81,6 +87,9 @@ public sealed class SessioneInterattivaBlackjack
                 [partecipante],
                 configurazione.Regole,
                 osservatoreCarte);
+            sabot.IniziaRound();
+            contatore.IniziaRound();
+            registroVisibili.IniziaRound();
             tavolo.Avvia();
 
             decimal puntataAssicurazione = 0m;
@@ -254,7 +263,8 @@ public sealed class SessioneInterattivaBlackjack
                 puntataAssicurazione,
                 decisioneAssicurazione,
                 decisioni,
-                conto.Saldo);
+                conto.Saldo,
+                sabot.ScartiRimescolati);
             roundTrascritti.Add(trascrizioneRound);
             interfaccia.MostraEsitoRound(CreaRiepilogoRound(tavolo, numeroRound, conto.Saldo));
 
@@ -342,7 +352,7 @@ public sealed class SessioneInterattivaBlackjack
             ?? SupportoEvDecisioneBlackjack.ProviderAssente(riferimentoM10.AzioneConsigliata);
 
         string motivazione = supporto.EvDisponibile
-            ? $"Il motore esatto M12, sulla composizione osservabile residua, indica {supporto.AzioneConsigliata}. {supporto.Dettaglio}"
+            ? $"Il motore EV, sulla composizione osservabile residua, indica {supporto.AzioneConsigliata}. {supporto.Dettaglio}"
             : $"EV esatto non disponibile: {supporto.Dettaglio} Riferimento M10: {riferimentoM10.Motivazione}";
         return riferimentoM10 with
         {
@@ -474,7 +484,8 @@ public sealed class SessioneInterattivaBlackjack
         decimal puntataAssicurazione,
         TrascrizioneDecisioneAssicurazioneBlackjack? decisioneAssicurazione,
         IEnumerable<TrascrizioneDecisioneBlackjack> decisioni,
-        decimal saldoDopoIlRound)
+        decimal saldoDopoIlRound,
+        bool scartiRimescolati)
     {
         RisultatoTavoloBlackjack risultatoTavolo = tavolo.Risultato
             ?? throw new InvalidOperationException("Il tavolo interattivo non ha prodotto un risultato.");
@@ -517,7 +528,8 @@ public sealed class SessioneInterattivaBlackjack
             risultato.TotalePuntato,
             risultato.RestituzioneTotale,
             risultato.VariazioneNettaGiocatore,
-            saldoDopoIlRound);
+            saldoDopoIlRound,
+            scartiRimescolati);
     }
 
     private static RiepilogoRoundInterattivoBlackjack CreaRiepilogoRound(
@@ -605,6 +617,7 @@ public sealed class SessioneInterattivaBlackjack
     private sealed class RegistroCarteVisibiliSessioneBlackjack : IOsservatoreCarteBlackjack
     {
         private readonly List<Carta> _carte = [];
+        private int _scarti;
 
         public void CartaDiventataVisibile(Carta carta)
         {
@@ -614,7 +627,19 @@ public sealed class SessioneInterattivaBlackjack
 
         public IReadOnlyList<Carta> CreaSnapshot() => Array.AsReadOnly(_carte.ToArray());
 
-        public void Reset() => _carte.Clear();
+        public void Reset()
+        {
+            _carte.Clear();
+            _scarti = 0;
+        }
+
+        public void IniziaRound() => _scarti = _carte.Count;
+
+        public void DimenticaScarti()
+        {
+            _carte.RemoveRange(0, _scarti);
+            _scarti = 0;
+        }
     }
 
     private sealed class OsservatoreCarteCompositoSessioneBlackjack : IOsservatoreCarteBlackjack

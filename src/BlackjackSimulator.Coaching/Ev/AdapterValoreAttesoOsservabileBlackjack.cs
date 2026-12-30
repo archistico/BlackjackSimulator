@@ -20,6 +20,7 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
 
     private readonly CalcolatoreValoreAttesoGiocatoreBlackjack _calcolatoreGiocatore = new();
     private readonly CalcolatoreValoreAttesoSplitBlackjack _calcolatoreSplit = new();
+    private readonly CalcolatoreSplitApprossimatoBlackjack _calcolatoreSplitApprossimato = new();
     private readonly MotoreAssistenteBlackjack _assistenteM10 = new();
 
     public RisultatoConsiglioEvOsservabileBlackjack ValutaDecisione(
@@ -70,7 +71,8 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
         IReadOnlyList<AzioneGiocatoreBlackjack> azioniConsentite = richiesta.ContestoTurno.AzioniConsentite;
         bool splitRichiesto = azioniConsentite.Contains(AzioneGiocatoreBlackjack.Split);
         bool splitCalcolabile = splitRichiesto &&
-            SplitCalcolabileEsattamente(richiesta.ContestoTurno, richiesta.Regole);
+            SplitValutabile(richiesta.ContestoTurno, richiesta.Regole);
+        bool splitApprossimato = false;
 
         // Restano validi anche quando il solo Split non e calcolabile.
         var valori = new Dictionary<AzioneGiocatoreBlackjack, double>();
@@ -114,7 +116,7 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                 return CreaFallback(
                     fallback,
                     MotivoFallbackEvBlackjack.SplitNonSupportatoNelContesto,
-                    "Lo Split esatto non rappresenta in sicurezza il contesto corrente (multi-mano, bankroll limitato o resplit di carte valore dieci); viene usata la strategia M10.",
+                    "Il saldo non copre tutti gli split e i raddoppi possibili, quindi l'EV dello Split non e definito; viene usata la strategia M10.",
                     valori,
                     stati);
             }
@@ -133,16 +135,13 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                     richiesta.Regole.NumeroMassimoManiDopoSplit,
                     resplitAssiConsentito: !richiesta.Regole.UnaCartaSuAssiDivisi,
                     unaCartaDopoSplitAssi: richiesta.Regole.UnaCartaSuAssiDivisi);
-                // Le altre azioni hanno la precedenza: allo Split va il budget rimasto, entro il suo limite.
-                int budgetSplit = (int)Math.Clamp(
-                    configurazione.MassimoStatiMemorizzati - stati,
-                    1,
-                    ConfigurazioneAdapterEvOsservabileBlackjack.BudgetMassimoStatiSplit);
-                RisultatoCalcoloValoreAttesoSplitBlackjack split = _calcolatoreSplit.Calcola(
+                (double valoreSplit, long statiSplit, splitApprossimato) = CalcolaSplit(
+                    richiesta,
                     richiestaSplit,
-                    configurazione.CreaVincoli(budgetSplit));
-                valori[AzioneGiocatoreBlackjack.Split] = split.ValoreAttesoSplit;
-                stati = checked(stati + split.StatiMemorizzati + split.StatiBancoMemorizzatiTotali);
+                    configurazione,
+                    (int)Math.Max(1, configurazione.MassimoStatiMemorizzati - stati));
+                valori[AzioneGiocatoreBlackjack.Split] = valoreSplit;
+                stati = checked(stati + statiSplit);
             }
 
             AzioneGiocatoreBlackjack[] mancanti = azioniConsentite
@@ -178,13 +177,17 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                 richiesta.PeekNegativoConfermato);
 
             return new RisultatoConsiglioEvOsservabileBlackjack(
-                OrigineConsiglioEvBlackjack.MotoreEsattoM12,
+                splitApprossimato
+                    ? OrigineConsiglioEvBlackjack.MotoreConSplitApprossimato
+                    : OrigineConsiglioEvBlackjack.MotoreEsattoM12,
                 azioneMigliore,
                 fallback.AzioneConsigliata,
                 valori,
                 ottimali,
                 MotivoFallbackEvBlackjack.Nessuno,
-                "EV composition-dependent calcolato esclusivamente dalle carte osservate dopo l'ultimo mescolamento.",
+                splitApprossimato
+                    ? "EV calcolati dalle carte osservate dopo l'ultimo mescolamento. Quello dello Split e approssimato: ogni mano e valutata senza sfruttare le carte delle altre."
+                    : "EV composition-dependent calcolato esclusivamente dalle carte osservate dopo l'ultimo mescolamento.",
                 impronta,
                 stati);
         }
@@ -336,31 +339,67 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
     private static RiepilogoManoInCorsoBlackjack ManoAttiva(ContestoTurnoInterattivoBlackjack contesto) =>
         contesto.Mani.Single(mano => mano.Attiva);
 
+    /// <summary>Calcola lo Split in modo esatto se possibile, altrimenti con la stima per mani separate.</summary>
+    private (double Valore, long Stati, bool Approssimato) CalcolaSplit(
+        RichiestaConsiglioEvOsservabileBlackjack richiesta,
+        RichiestaValoreAttesoSplitBlackjack richiestaSplit,
+        ConfigurazioneAdapterEvOsservabileBlackjack configurazione,
+        int budget)
+    {
+        if (SplitCalcolabileEsattamente(richiesta.ContestoTurno, richiesta.Regole))
+        {
+            try
+            {
+                RisultatoCalcoloValoreAttesoSplitBlackjack esatto = _calcolatoreSplit.Calcola(
+                    richiestaSplit,
+                    configurazione.CreaVincoli(Math.Min(
+                        budget,
+                        ConfigurazioneAdapterEvOsservabileBlackjack.BudgetMassimoStatiSplit)));
+                return (
+                    esatto.ValoreAttesoSplit,
+                    checked(esatto.StatiMemorizzati + esatto.StatiBancoMemorizzatiTotali),
+                    false);
+            }
+            catch (BudgetCalcoloProbabilitaSuperatoException)
+            {
+                // Caso normale con piu mazzi: si passa alla stima.
+            }
+        }
+
+        // 10, J, Q e K valgono uguale, ma si possono dividere solo a parita di rango.
+        Rango rango = richiesta.ContestoTurno.CarteGiocatore[0].Rango;
+        int copieStessoRango = (4 * richiesta.NumeroMazzi) -
+            richiesta.CarteVisibiliDalMescolamento.Count(carta => carta.Rango == rango);
+        RisultatoSplitApprossimatoBlackjack stima = _calcolatoreSplitApprossimato.Calcola(
+            richiestaSplit,
+            copieStessoRango,
+            richiesta.ContestoTurno.NumeroMani,
+            configurazione.CreaVincoli(budget));
+        return (stima.ValoreAttesoSplit, stima.StatiMemorizzati, true);
+    }
+
     private static bool SplitCalcolabileEsattamente(
+        ContestoTurnoInterattivoBlackjack contesto,
+        RegoleRoundBlackjack regole) =>
+        contesto.NumeroMani == 1 &&
+        !ManoAttiva(contesto).DerivataDaSplit &&
+        // M12 comprime 10/J/Q/K in una categoria: non puo riprodurre il resplit per rango del Core.
+        (contesto.CarteGiocatore[0].Valore != 10 || regole.NumeroMassimoManiDopoSplit == 2);
+
+    private static bool SplitValutabile(
         ContestoTurnoInterattivoBlackjack contesto,
         RegoleRoundBlackjack regole)
     {
-        bool formaSupportata =
-            contesto.NumeroMani == 1 &&
-            contesto.Mani.Count == 1 &&
-            !ManoAttiva(contesto).DerivataDaSplit &&
-            contesto.CarteGiocatore.Count == 2 &&
-            contesto.CarteGiocatore[0].Rango == contesto.CarteGiocatore[1].Rango;
-        if (!formaSupportata)
+        if (contesto.CarteGiocatore.Count != 2 ||
+            contesto.CarteGiocatore[0].Rango != contesto.CarteGiocatore[1].Rango ||
+            contesto.NumeroMani >= regole.NumeroMassimoManiDopoSplit)
         {
             return false;
         }
 
-        bool coppiaValoreDieci = contesto.CarteGiocatore[0].Valore == 10;
-        if (coppiaValoreDieci && regole.NumeroMassimoManiDopoSplit > 2)
-        {
-            // M12 comprime 10/J/Q/K in una categoria: non puo riprodurre il resplit per rango del Core.
-            return false;
-        }
-
-        int puntateAggiuntiveSplit = regole.NumeroMassimoManiDopoSplit - 1;
+        int puntateAggiuntiveSplit = regole.NumeroMassimoManiDopoSplit - contesto.NumeroMani;
         int puntateAggiuntiveDouble = regole.RaddoppioDopoSplitConsentito
-            ? regole.NumeroMassimoManiDopoSplit
+            ? puntateAggiuntiveSplit + 1
             : 0;
         decimal esposizioneMassima = checked(
             (puntateAggiuntiveSplit + puntateAggiuntiveDouble) * contesto.PuntataMano);

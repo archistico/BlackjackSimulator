@@ -30,6 +30,7 @@ public sealed record RisultatoSessioneBlackjack
         int roundConTrueCountPositivo,
         double? penetrazioneEffettivaMedia,
         int mescolamentiAnticipati,
+        int rimescolamentiScarti,
         decimal totalePuntateIniziali)
     {
         NomeStrategiaGioco = nomeStrategiaGioco;
@@ -59,6 +60,7 @@ public sealed record RisultatoSessioneBlackjack
         RoundConTrueCountPositivo = roundConTrueCountPositivo;
         PenetrazioneEffettivaMedia = penetrazioneEffettivaMedia;
         MescolamentiAnticipati = mescolamentiAnticipati;
+        RimescolamentiScarti = rimescolamentiScarti;
         TotalePuntateIniziali = totalePuntateIniziali;
     }
 
@@ -95,12 +97,15 @@ public sealed record RisultatoSessioneBlackjack
 
     /// <summary>
     /// Quota media di sabot distribuita al momento dei rimescolamenti; <c>null</c> se non ce ne sono stati.
-    /// Puo essere inferiore alla penetrazione configurata per effetto della riserva di sicurezza.
+    /// Puo essere inferiore alla penetrazione configurata se mancano le carte per iniziare un round.
     /// </summary>
     public double? PenetrazioneEffettivaMedia { get; }
 
-    /// <summary>Rimescolamenti imposti dalla riserva prima di raggiungere la carta di taglio.</summary>
+    /// <summary>Rimescolamenti imposti dalla mancanza di carte per un nuovo round, prima di raggiungere la carta di taglio.</summary>
     public int MescolamentiAnticipati { get; }
+
+    /// <summary>Volte in cui il sabot e finito a meta round e si sono rimescolati gli scarti.</summary>
+    public int RimescolamentiScarti { get; }
 
     /// <summary>Somma delle sole puntate di apertura dei round, senza split e raddoppi.</summary>
     public decimal TotalePuntateIniziali { get; }

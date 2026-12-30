@@ -40,6 +40,12 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
         Console.WriteLine($"--- SABOT MESCOLATO #{numeroMescolamento} ({carteTotali} carte) ---");
     }
 
+    public void MostraRimescolamentoScarti(int carteRimanenti)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"--- SABOT FINITO: SCARTI RIMESCOLATI ({carteRimanenti} carte), il conteggio riparte dalle carte sul tavolo ---");
+    }
+
     public SceltaPuntataInterattivaBlackjack RichiediPuntata(ContestoPuntataInterattivaBlackjack contesto)
     {
         Console.WriteLine();
@@ -346,7 +352,7 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
             Console.WriteLine("EV netti per unita di puntata originaria:");
             foreach (KeyValuePair<AzioneGiocatoreBlackjack, double> voce in suggerimento.SupportoEv.ValoriAttesi.OrderBy(voce => voce.Key))
             {
-                Console.WriteLine($"  {DescriviAzioneBreve(voce.Key),-12} {voce.Value,9:+0.000000;-0.000000;0.000000}");
+                Console.WriteLine($"  {DescriviAzioneBreve(voce.Key),-12} {voce.Value,9:+0.000000;-0.000000;0.000000}{(suggerimento.SupportoEv.EvApprossimato(voce.Key) ? "  (approssimato)" : string.Empty)}");
             }
 
             Console.WriteLine("Nota: l'EV e un profitto medio atteso, non la probabilita di vincere la singola mano.");

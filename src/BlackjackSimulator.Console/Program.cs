@@ -299,7 +299,7 @@ internal static class Program
         Console.WriteLine($"Round / mescolamenti:      {risultato.RoundGiocati} / {risultato.NumeroMescolamenti}");
         Console.WriteLine(PresentatoreDashboardTuiBlackjack.DescriviPenetrazione(
             risultato.PenetrazioneEffettivaMedia,
-            risultato.MescolamentiAnticipati));
+            risultato.MescolamentiAnticipati, risultato.RimescolamentiScarti));
         Console.WriteLine($"Totale puntato:            {FormattaImporto(risultato.TotalePuntato)}");
         Console.WriteLine($"Profitto casino:           {FormattaImportoConSegno(risultato.ProfittoCasino)}");
         Console.WriteLine("Margini riferiti al totale puntato, salvo diversa indicazione.");
@@ -428,7 +428,7 @@ internal static class Program
             Console.WriteLine($"Mescolamenti:             {risultato.NumeroMescolamenti}");
             Console.WriteLine(PresentatoreDashboardTuiBlackjack.DescriviPenetrazione(
                 risultato.PenetrazioneEffettivaMedia,
-                risultato.MescolamentiAnticipati));
+                risultato.MescolamentiAnticipati, risultato.RimescolamentiScarti));
             Console.WriteLine($"Totale / media puntata:   {FormattaImporto(risultato.TotalePuntato)} / {FormattaImporto(risultato.PuntataMedia)}");
             Console.WriteLine($"Profitto giocatore:       {FormattaImportoConSegno(risultato.ProfittoGiocatore)}");
             Console.WriteLine($"Profitto banco:           {FormattaImportoConSegno(risultato.ProfittoBanco)}");

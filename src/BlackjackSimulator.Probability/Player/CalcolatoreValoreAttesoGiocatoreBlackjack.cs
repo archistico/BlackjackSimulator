@@ -150,7 +150,7 @@ public sealed class CalcolatoreValoreAttesoGiocatoreBlackjack
             evPerUnitaPuntataPrincipale);
     }
 
-    private sealed class ContestoCalcolo
+    internal sealed class ContestoCalcolo
     {
         private readonly RichiestaValoreAttesoGiocatoreBlackjack _richiesta;
         private readonly CategoriaCartaBlackjack? _categoriaEsclusaComeHole;
@@ -310,7 +310,7 @@ public sealed class CalcolatoreValoreAttesoGiocatoreBlackjack
             return valore;
         }
 
-        private double CalcolaContinuazioneOttimale(StatoManoEvBlackjack stato)
+        internal double CalcolaContinuazioneOttimale(StatoManoEvBlackjack stato)
         {
             _controllo.VerificaAnnullamento();
 
@@ -366,7 +366,7 @@ public sealed class CalcolatoreValoreAttesoGiocatoreBlackjack
             return risultato.Distribuzione;
         }
 
-        private double CalcolaProbabilitaCartaVisibile(
+        internal double CalcolaProbabilitaCartaVisibile(
             ConteggiCategorieBlackjack conteggi,
             CategoriaCartaBlackjack carta)
         {

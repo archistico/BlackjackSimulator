@@ -9,7 +9,10 @@ namespace BlackjackSimulator.Play;
 public enum OrigineSupportoEvBlackjack
 {
     MotoreEsattoM12,
-    StrategiaM10Fallback
+    StrategiaM10Fallback,
+
+    /// <summary>EV esatti per tutte le azioni tranne lo Split, che e approssimato.</summary>
+    MotoreConSplitApprossimato
 }
 
 public enum MotivoFallbackSupportoEvBlackjack
@@ -70,7 +73,7 @@ public sealed record SupportoEvDecisioneBlackjack
     }
 
     public OrigineSupportoEvBlackjack Origine { get; }
-    public bool EvDisponibile => Origine == OrigineSupportoEvBlackjack.MotoreEsattoM12;
+    public bool EvDisponibile => Origine != OrigineSupportoEvBlackjack.StrategiaM10Fallback;
     public AzioneGiocatoreBlackjack AzioneConsigliata { get; }
     public AzioneGiocatoreBlackjack AzioneStrategiaM10 { get; }
     /// <summary>
@@ -78,6 +81,11 @@ public sealed record SupportoEvDecisioneBlackjack
     /// quei valori sono informativi e non determinano il consiglio ne la perdita EV.
     /// </summary>
     public IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> ValoriAttesi { get; }
+
+    /// <summary>Vero se il valore di questa azione e una stima e non un calcolo esatto.</summary>
+    public bool EvApprossimato(AzioneGiocatoreBlackjack azione) =>
+        azione == AzioneGiocatoreBlackjack.Split &&
+        Origine == OrigineSupportoEvBlackjack.MotoreConSplitApprossimato;
 
     [JsonIgnore]
     public bool HaEvParziali => !EvDisponibile && ValoriAttesi.Count > 0;

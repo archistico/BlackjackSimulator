@@ -26,11 +26,12 @@ public sealed class RunnerSessioneBlackjack
         var randomSabot = new Random(configurazione.Seed);
         var sabot = new Sabot(configurazione.ConfigurazioneSabot);
         var contatoreHiLo = new ContatoreHiLo();
+        sabot.AlRimescolamentoScarti += contatoreHiLo.DimenticaScarti;
         sabot.Mescola(randomSabot);
         contatoreHiLo.Reset();
 
         int numeroMescolamenti = 1;
-        int riserva = PoliticaMescolamentoBlackjack.RiservaPartitaSingola(configurazione.RegoleRound);
+        int riserva = PoliticaMescolamentoBlackjack.Riserva(numeroPostazioni: 1);
         var penetrazione = new AccumulatorePenetrazione();
         int roundDallUltimoMescolamento = 0;
         int maniGiocate = 0;
@@ -96,6 +97,8 @@ public sealed class RunnerSessioneBlackjack
                 contoRound,
                 configurazione.RegoleRound,
                 contatoreHiLo);
+            sabot.IniziaRound();
+            contatoreHiLo.IniziaRound();
             round.Avvia(puntata);
             EsecutoreStrategiaBlackjack.GiocaTurniGiocatore(
                 round,
@@ -202,6 +205,7 @@ public sealed class RunnerSessioneBlackjack
             roundConTrueCountPositivo,
             penetrazione.Media,
             penetrazione.Anticipati,
+            sabot.NumeroRimescolamentiScarti,
             totalePuntateIniziali);
     }
 }

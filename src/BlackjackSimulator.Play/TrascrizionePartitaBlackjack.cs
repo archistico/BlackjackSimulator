@@ -160,7 +160,8 @@ public sealed record TrascrizioneRoundBlackjack
         decimal totalePuntato,
         decimal restituzioneTotale,
         decimal variazioneNetta,
-        decimal saldoDopoIlRound)
+        decimal saldoDopoIlRound,
+        bool scartiRimescolati = false)
     {
         ArgumentNullException.ThrowIfNull(decisioni);
         ArgumentNullException.ThrowIfNull(maniFinali);
@@ -170,7 +171,9 @@ public sealed record TrascrizioneRoundBlackjack
             throw new ArgumentOutOfRangeException(nameof(carteRimanentiPrimaDelRound));
         }
 
-        if (carteRimanentiDopoIlRound < 0 || carteRimanentiDopoIlRound > carteRimanentiPrimaDelRound)
+        // Se gli scarti sono tornati in gioco, a fine round possono restare piu carte che all'inizio.
+        if (carteRimanentiDopoIlRound < 0 ||
+            (!scartiRimescolati && carteRimanentiDopoIlRound > carteRimanentiPrimaDelRound))
         {
             throw new ArgumentOutOfRangeException(nameof(carteRimanentiDopoIlRound));
         }
@@ -196,12 +199,16 @@ public sealed record TrascrizioneRoundBlackjack
         RestituzioneTotale = restituzioneTotale;
         VariazioneNetta = variazioneNetta;
         SaldoDopoIlRound = saldoDopoIlRound;
+        ScartiRimescolati = scartiRimescolati;
     }
 
     public int NumeroRound { get; }
     public bool MescolatoPrimaDelRound { get; }
     public int CarteRimanentiPrimaDelRound { get; }
     public int CarteRimanentiDopoIlRound { get; }
+
+    /// <summary>Vero se il sabot e finito durante il round e gli scarti sono stati rimescolati.</summary>
+    public bool ScartiRimescolati { get; }
     public decimal SaldoPrimaDelRound { get; }
     public decimal PuntataIniziale { get; }
     public decimal PuntataAssicurazione { get; }

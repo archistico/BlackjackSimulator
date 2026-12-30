@@ -8,6 +8,9 @@ namespace BlackjackSimulator.Core.Counting;
 /// </summary>
 public sealed class ContatoreHiLo : IOsservatoreCarteBlackjack
 {
+    private int _runningCountScarti;
+    private int _carteScarti;
+
     public int RunningCount { get; private set; }
 
     public int CarteVisibiliConteggiate { get; private set; }
@@ -28,6 +31,23 @@ public sealed class ContatoreHiLo : IOsservatoreCarteBlackjack
     {
         RunningCount = 0;
         CarteVisibiliConteggiate = 0;
+        IniziaRound();
+    }
+
+    /// <summary>Segna le carte contate finora come scarti dei round precedenti.</summary>
+    public void IniziaRound()
+    {
+        _runningCountScarti = RunningCount;
+        _carteScarti = CarteVisibiliConteggiate;
+    }
+
+    /// <summary>Gli scarti sono tornati nel sabot: restano contate solo le carte del round in corso.</summary>
+    public void DimenticaScarti()
+    {
+        RunningCount -= _runningCountScarti;
+        CarteVisibiliConteggiate -= _carteScarti;
+        _runningCountScarti = 0;
+        _carteScarti = 0;
     }
 
     public StatoConteggioHiLo CreaStato(int carteRimanenti, int carteTotali)

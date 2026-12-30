@@ -12,7 +12,10 @@ namespace BlackjackSimulator.Coaching.Ev;
 public enum OrigineConsiglioEvBlackjack
 {
     MotoreEsattoM12,
-    StrategiaM10Fallback
+    StrategiaM10Fallback,
+
+    /// <summary>EV esatti per tutte le azioni tranne lo Split, che e approssimato.</summary>
+    MotoreConSplitApprossimato
 }
 
 public enum MotivoFallbackEvBlackjack
@@ -30,12 +33,12 @@ public enum MotivoFallbackEvBlackjack
 public sealed record ConfigurazioneAdapterEvOsservabileBlackjack
 {
     /// <summary>
-    /// Copre Hit, Stand e Double di ogni mano iniziale fino a 8 mazzi: il caso piu costoso
-    /// misurato e Asso-Asso contro 2, con circa 4,7 milioni di stati in H17.
+    /// Copre ogni mano iniziale fino a 8 mazzi, Split approssimato compreso: il caso piu costoso
+    /// misurato e Due-Due contro 2, con circa 11 milioni di stati.
     /// </summary>
-    public const int BudgetStatiPredefinito = 6_000_000;
+    public const int BudgetStatiPredefinito = 15_000_000;
 
-    /// <summary>Limite ulteriore per lo Split, i cui stati occupano molta piu memoria.</summary>
+    /// <summary>Limite ulteriore per lo Split esatto, i cui stati occupano molta piu memoria.</summary>
     public const int BudgetMassimoStatiSplit = 1_000_000;
 
     public ConfigurazioneAdapterEvOsservabileBlackjack(
@@ -231,7 +234,7 @@ public sealed record RisultatoConsiglioEvOsservabileBlackjack
 
     public string VersioneContratto => VersioneContrattoCorrente;
     public OrigineConsiglioEvBlackjack Origine { get; }
-    public bool EvDisponibile => Origine == OrigineConsiglioEvBlackjack.MotoreEsattoM12;
+    public bool EvDisponibile => Origine != OrigineConsiglioEvBlackjack.StrategiaM10Fallback;
     public AzioneGiocatoreBlackjack AzioneConsigliata { get; }
     public AzioneGiocatoreBlackjack AzioneStrategiaM10 { get; }
     public IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> ValoriAttesi { get; }

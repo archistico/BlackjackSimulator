@@ -72,6 +72,7 @@ public sealed class ProviderSupportoEvOsservabileBlackjack : IProviderSupportoEv
     private static OrigineSupportoEvBlackjack MappaOrigine(OrigineConsiglioEvBlackjack origine) => origine switch
     {
         OrigineConsiglioEvBlackjack.MotoreEsattoM12 => OrigineSupportoEvBlackjack.MotoreEsattoM12,
+        OrigineConsiglioEvBlackjack.MotoreConSplitApprossimato => OrigineSupportoEvBlackjack.MotoreConSplitApprossimato,
         OrigineConsiglioEvBlackjack.StrategiaM10Fallback => OrigineSupportoEvBlackjack.StrategiaM10Fallback,
         _ => throw new ArgumentOutOfRangeException(nameof(origine))
     };

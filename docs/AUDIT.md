@@ -9,10 +9,10 @@ Registro dei difetti trovati nell'analisi completa del 30 dicembre 2026 (commit 
 | ID | Gravità | Difetto | Verifica | Stato |
 |---|---|---|---|---|
 | A1 | Alta | Esc al tavolo TUI interrompe la partita | eseguita | **Corretto** |
-| A2 | Alta | EV esatto quasi mai disponibile sulle coppie | eseguita | Parziale: manca lo split |
+| A2 | Alta | EV esatto quasi mai disponibile sulle coppie | eseguita | **Corretto** |
 | A3 | Alta | Con H17 i simulatori giocano la strategia S17 | eseguita | **Corretto** |
 | A4 | Alta | Indice Hi-Lo 12 contro 4 applicato fino a TC +1 | eseguita | **Corretto** |
-| A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | Parziale: riserva invariata |
+| A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | **Corretto** |
 | A6 | Media | "Margine banco" calcolato sul totale puntato | eseguita | **Corretto** |
 | A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | **Corretto** |
 | A8 | Media | Assicurazione proposta senza saldo | eseguita | **Corretto** |
@@ -28,6 +28,30 @@ I test di regressione sono in `tests/BlackjackSimulator.Core.Tests/CorrezioniAud
 ### A1 - Esc al tavolo TUI
 Esc o Ctrl+Q durante una mano chiudevano il dialogo senza una scelta; ne seguiva un'eccezione che terminava la sessione. Ora il dialogo del tavolo ignora entrambi i tasti: come nella CLI, si esce tra un round e il successivo.
 
+### A2 - EV esatto sulle coppie
+Lo split superava quasi sempre il budget e il fallback scartava anche gli EV già calcolati delle altre azioni.
+
+- Le altre azioni hanno la precedenza sul budget. Con quello vecchio mancava l'EV anche per mani che non sono coppie, come da A-2 ad A-6 contro 2 con 6 mazzi.
+- Se lo split esatto non è calcolabile si usa `CalcolatoreSplitApprossimatoBlackjack`: ogni mano è giocata al meglio senza sfruttare le carte viste nelle altre. Vale anche per le coppie di 10 e per dividere di nuovo una mano già divisa.
+- Il valore è indicato come `(approssimato)` in CLI e TUI e l'origine diventa `MotoreConSplitApprossimato`. Consiglio e perdita EV ne tengono conto.
+- Se il saldo non copre tutti gli split e i raddoppi possibili lo split non viene stimato: restano visibili gli EV delle altre azioni e il consiglio è quello tabellare.
+
+Misura su 7 coppie contro 2, 6 e 10 con 1 e 6 mazzi: EV completo in 42 casi su 42 (prima 3), di cui 36 con split approssimato, al massimo circa 2 secondi per decisione.
+
+Precisione della stima:
+- con 2 mani, rispetto al calcolo esatto su sabot di 18 carte: errore massimo 0,002 unità, sempre per difetto;
+- con 4 mani, rispetto al motore di gioco (3 milioni di round per caso, strategia base dopo lo split):
+
+| Caso | Simulato | Stima |
+|---|---|---|
+| 8-8 contro 6, 6 mazzi | 0,4046 ± 0,0013 | 0,4055 |
+| 3-3 contro 5, 6 mazzi | 0,1515 ± 0,0016 | 0,1547 |
+| 8-8 contro 10, 6 mazzi | -0,4743 ± 0,0011 | -0,4750 |
+| 8-8 contro 6, 1 mazzo | 0,3831 ± 0,0013 | 0,3846 |
+| 7-7 contro 4, 1 mazzo | 0,1834 ± 0,0015 | 0,1890 |
+
+La stima usa la strategia ottimale, quindi può superare di poco la simulazione.
+
 ### A3 - Strategia H17
 Le differenze H17 esistevano solo nell'assistente. Ora `ContestoDecisioneBlackjack.BancoPescaSuSoft17` porta la regola del tavolo alla strategia, e `StrategiaBaseBlackjack` applica le differenze per simulatori, report, dashboard e assistente. L'assistente non ha più copie proprie della tabella H17 e delle deviazioni Hi-Lo.
 
@@ -41,6 +65,22 @@ La regola `tc <= 0` sul true count troncato faceva pescare per ogni TC reale sot
 - Il catalogo e `docs/data/M14_3_M6_INDEX_REFERENCE_DATASET.json` mantengono indice 0, con una nota sul true count reale.
 - Il messaggio dell'assistente sulle deviazioni mostra il true count reale con due decimali.
 - Residuo: 16 contro 10 (`tc >= 0`) sta già da TC reale -1, con pareggio a circa -0,14. L'effetto è piccolo; valutare insieme alla scelta generale tra troncamento e arrotondamento per difetto.
+
+### A5 - Penetrazione effettiva
+Una riserva di 30 carte per postazione anticipava il mescolamento senza avviso. Ora bastano le carte della distribuzione iniziale (`PoliticaMescolamentoBlackjack.Riserva`). Se il sabot finisce a metà round, `Sabot` rimescola gli scarti dei round precedenti, come in un casinò; il conteggio e le carte viste ripartono da quelle sul tavolo e a fine round si rimescola tutto.
+
+Penetrazione effettiva con taglio al 75%, tavolo casino (il taglio viene superato perché il round in corso si completa):
+
+| Scenario | Prima | Ora |
+|---|---|---|
+| 1 mazzo, 3 giocatori | 21% | 85% |
+| 2 mazzi, 3 giocatori | 19% | 80% |
+| 6 mazzi, 3 giocatori | 73% | 77% |
+| 6 mazzi, 7 giocatori | 36% | 78% |
+
+- I risultati riportano `PenetrazioneEffettivaMedia`, `MescolamentiAnticipati` e `RimescolamentiScarti`, visibili in CLI, dashboard e CSV; il report HTML mostra la sola penetrazione.
+- A parità di seed cambiano le simulazioni in cui la vecchia riserva interveniva: 1 e 2 mazzi, oppure molti giocatori.
+- Con 1 mazzo e 7 giocatori il sabot finisce spesso a metà round: è un limite dello scenario, ora visibile.
 
 ### A6 - Definizione del margine
 I margini erano calcolati solo sul totale puntato, compresi raddoppi e split: circa il 12% in meno del margine per puntata iniziale, quello pubblicato di solito. Ora i risultati hanno anche `MargineBancoPerPuntataIniziale` e, per il tavolo casino, `MarginePrincipalePerPuntataIniziale`, che esclude assicurazione e side bet.
@@ -76,39 +116,10 @@ Gli EV e gli indici trovati non cambiano; possono cambiare gli intervalli di con
 
 ## Aperti
 
-### A2 - EV esatto sulle coppie
-`AdapterValoreAttesoOsservabileBlackjack`, `ConfigurazioneAdapterEvOsservabileBlackjack`.
-
-Fatto:
-- Se manca solo lo split, gli EV esatti delle altre azioni restano visibili in CLI e TUI come elenco incompleto. Consiglio, correttezza e perdita EV continuano a usare il riferimento tabellare.
-- Le azioni normali hanno la precedenza sul budget, salito da 1 a 6 milioni di stati. Con 1 milione mancava l'EV anche per mani che non sono coppie, come da A-2 ad A-6 contro 2 con 6 mazzi. Lo split resta limitato a 1 milione.
-
-Misura su 7 coppie contro 2, 6 e 10 con 1 e 6 mazzi (S17, DAS, massimo 4 mani): EV completo in 6 casi su 42 (prima 3), parziale negli altri 36 (prima nessun valore), al massimo circa 1 secondo per decisione.
-
-Resta: l'EV dello split. Il calcolo esatto con mazzo condiviso cresce troppo (6 mazzi e 2 mani: oltre 200 secondi), quindi serve scegliere un metodo approssimato, da etichettare come tale. Le coppie di 10 con più di 2 mani non sono supportate.
-
-### A5 - Penetrazione effettiva
-`DeveMescolare` in `RunnerSessioneBlackjack`, `RunnerSessioneCasinoBlackjack`, `SessioneInterattivaBlackjack`. La riserva di sicurezza anticipa il mescolamento. Con taglio al 75%:
-
-| Scenario | Penetrazione effettiva media |
-|---|---|
-| 1 mazzo, 1 giocatore | 49% |
-| 2 mazzi, 1 giocatore | 74% |
-| 2 mazzi, 3 giocatori (casino) | 19% |
-| 6 mazzi, 3 giocatori (casino) | 73% |
-| 6 mazzi, 5 giocatori (casino) | 54% |
-| 6 mazzi, 7 giocatori (casino) | 36% |
-
-I confronti tra numeri di mazzi mescolano quindi due effetti.
-
-Fatto: i risultati riportano `PenetrazioneEffettivaMedia` e `MescolamentiAnticipati`, visibili in CLI, dashboard, report HTML e CSV (colonne aggiunte in coda). La regola è ora in un solo punto, `PoliticaMescolamentoBlackjack`. I risultati simulati non cambiano. La partita interattiva non mostra ancora il dato.
-
-Resta: ridurre la riserva, oggi pari a 30 carte per postazione con 4 mani. Cambierebbe tutti i risultati a pochi mazzi e richiede di gestire l'esaurimento del sabot a metà round.
-
 ### A11 - Altri punti
 - L'EV condizionato al conteggio ottimizza le scelte successive conoscendo tutta la composizione: Hit e Split risultano leggermente sopravvalutati.
 - Il calcolatore dello split distribuisce la seconda carta della seconda mano più tardi del motore di gioco.
-- `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round.
+- `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round. Unificazione rimandata per scelta (30 dicembre 2026): lavoro ampio, nessun errore noto da correggere.
 
 Fatto: la distribuzione normale di `CalcolatoreRischioBankrollHiLoBlackjack` è ora precisa anche nelle code, dove prima una probabilità molto piccola poteva risultare zero o dimezzata.
 

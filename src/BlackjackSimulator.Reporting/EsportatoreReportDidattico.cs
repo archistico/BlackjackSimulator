@@ -96,7 +96,7 @@ public static class EsportatoreReportDidattico
         SezioneGrafico(html, "5. Conteggio Hi-Lo", "Le deviazioni di gioco e lo spread di puntata sono mostrati separatamente.", "grafici/confronto_conteggio.svg");
         SezioneGrafico(html, "6. Numero di mazzi", "Il numero di mazzi modifica frequenza e ampiezza dei true count, ma un singolo campione puo non essere monotono. Penetrazione effettiva: " +
             string.Join(", ", dataset.ConfrontoNumeroMazzi.Select(r => $"{r.NumeroMazzi} mazzi {Percentuale(r.PenetrazioneEffettivaMedia)}").Distinct()) +
-            ". Con pochi mazzi la riserva di sicurezza anticipa il mescolamento.", "grafici/confronto_mazzi.svg");
+            ".", "grafici/confronto_mazzi.svg");
         SezioneGrafico(html, "7. Penetrazione del sabot", "Una penetrazione maggiore lascia emergere true count piu estremi prima del rimescolamento, ma aumenta anche la dispersione del campione. Penetrazione configurata ed effettiva: " +
             string.Join(", ", dataset.ConfrontoPenetrazione.Select(r => $"{Percentuale(r.Penetrazione)} / {Percentuale(r.Risultato.PenetrazioneEffettivaMedia)}")) + ".", "grafici/confronto_penetrazione.svg");
         SezioneGrafico(html, "8. Profitto cumulativo del casino", "Il casino puo attraversare periodi in perdita pur mantenendo un margine medio positivo nel lungo periodo.", "grafici/andamento_casino.svg");

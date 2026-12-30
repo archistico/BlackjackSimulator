@@ -139,7 +139,7 @@ internal static class PresentatoreTavoloTuiBlackjack
             testo.Append("  ")
                 .Append(CatalogoAzioniTavoloTuiBlackjack.Descrivi(voce.Key).PadRight(26))
                 .AppendFormat(CultureInfo.InvariantCulture, " {0:+0.000000;-0.000000;0.000000}", voce.Value)
-                .AppendLine();
+                .AppendLine(supporto.EvApprossimato(voce.Key) ? " (approssimato)" : string.Empty);
         }
     }
 

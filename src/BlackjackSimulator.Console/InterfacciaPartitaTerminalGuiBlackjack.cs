@@ -37,6 +37,12 @@ internal sealed class InterfacciaPartitaTerminalGuiBlackjack : IInterfacciaParti
             "Continua");
     }
 
+    public void MostraRimescolamentoScarti(int carteRimanenti) =>
+        MessageBox.Query(
+            "SCARTI RIMESCOLATI",
+            $"Il sabot e finito a meta round.\nCarte di nuovo disponibili: {carteRimanenti}\nIl conteggio riparte dalle carte sul tavolo.",
+            "Continua");
+
     public SceltaPuntataInterattivaBlackjack RichiediPuntata(ContestoPuntataInterattivaBlackjack contesto)
     {
         ArgumentNullException.ThrowIfNull(contesto);

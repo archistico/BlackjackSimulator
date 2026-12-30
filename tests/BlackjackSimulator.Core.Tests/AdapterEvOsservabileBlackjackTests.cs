@@ -441,7 +441,7 @@ public sealed class AdapterEvOsservabileBlackjackTests
     }
 
     [Fact]
-    public void Adapter_SplitValoreDieciConResplitUsaFallbackPerDifferenzaDiRango()
+    public void Adapter_SplitValoreDieciConResplitUsaLaStima()
     {
         Carta prima = CartaDi(Rango.Re, Seme.Cuori);
         Carta seconda = CartaDi(Rango.Re, Seme.Quadri);
@@ -461,8 +461,9 @@ public sealed class AdapterEvOsservabileBlackjackTests
         RisultatoConsiglioEvOsservabileBlackjack risultato = new AdapterValoreAttesoOsservabileBlackjack()
             .ValutaDecisione(CreaRichiesta([prima, seconda, banco], 48, contesto, regole));
 
-        Assert.False(risultato.EvDisponibile);
-        Assert.Equal(MotivoFallbackEvBlackjack.SplitNonSupportatoNelContesto, risultato.MotivoFallback);
+        Assert.True(risultato.EvDisponibile);
+        Assert.Equal(OrigineConsiglioEvBlackjack.MotoreConSplitApprossimato, risultato.Origine);
+        Assert.Contains(AzioneGiocatoreBlackjack.Split, risultato.ValoriAttesi.Keys);
     }
 
     [Fact]
@@ -492,7 +493,7 @@ public sealed class AdapterEvOsservabileBlackjackTests
     }
 
     [Fact]
-    public void Adapter_SplitLegaleInContestoMultiManoUsaFallback()
+    public void Adapter_SplitLegaleInContestoMultiManoUsaLaStima()
     {
         Carta coppiaUno = CartaDi(Rango.Otto, Seme.Cuori);
         Carta coppiaDue = CartaDi(Rango.Otto, Seme.Quadri);
@@ -510,8 +511,9 @@ public sealed class AdapterEvOsservabileBlackjackTests
         RisultatoConsiglioEvOsservabileBlackjack risultato = new AdapterValoreAttesoOsservabileBlackjack()
             .ValutaDecisione(CreaRichiesta(visibili, 46, contesto, RegoleRoundBlackjack.StandardS17()));
 
-        Assert.False(risultato.EvDisponibile);
-        Assert.Equal(MotivoFallbackEvBlackjack.SplitNonSupportatoNelContesto, risultato.MotivoFallback);
+        Assert.True(risultato.EvDisponibile);
+        Assert.Equal(OrigineConsiglioEvBlackjack.MotoreConSplitApprossimato, risultato.Origine);
+        Assert.Contains(AzioneGiocatoreBlackjack.Split, risultato.ValoriAttesi.Keys);
     }
 
     [Fact]

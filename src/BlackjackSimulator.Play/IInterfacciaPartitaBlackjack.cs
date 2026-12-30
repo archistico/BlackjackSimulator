@@ -8,6 +8,11 @@ public interface IInterfacciaPartitaBlackjack
 
     void MostraMescolamento(int numeroMescolamento, int carteTotali);
 
+    /// <summary>Il sabot e finito a meta round: gli scarti tornano in gioco e il conteggio riparte dalle carte sul tavolo.</summary>
+    void MostraRimescolamentoScarti(int carteRimanenti)
+    {
+    }
+
     SceltaPuntataInterattivaBlackjack RichiediPuntata(ContestoPuntataInterattivaBlackjack contesto);
 
     SceltaAssicurazioneInterattivaBlackjack RichiediAssicurazione(

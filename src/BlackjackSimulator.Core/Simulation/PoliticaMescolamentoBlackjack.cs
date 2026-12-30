@@ -1,24 +1,19 @@
-using BlackjackSimulator.Core.Blackjack;
 using BlackjackSimulator.Core.Cards;
 
 namespace BlackjackSimulator.Core.Simulation;
 
 /// <summary>
 /// Decide quando rimescolare tra due round: alla carta di taglio oppure prima,
-/// se le carte residue non coprono la riserva di sicurezza del round successivo.
+/// se le carte residue non bastano per la distribuzione iniziale del round successivo.
+/// Se il sabot finisce durante il gioco ci pensa <see cref="Sabot"/>, che rimescola gli scarti.
 /// </summary>
 public static class PoliticaMescolamentoBlackjack
 {
-    public static int RiservaPartitaSingola(RegoleRoundBlackjack regole)
-    {
-        ArgumentNullException.ThrowIfNull(regole);
-        return checked(24 + (2 * (regole.NumeroMassimoManiDopoSplit - 1)));
-    }
-
-    public static int RiservaTavolo(RegoleRoundBlackjack regole, int numeroPostazioni)
+    /// <summary>Due carte per ogni postazione e due per il banco.</summary>
+    public static int Riserva(int numeroPostazioni)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numeroPostazioni);
-        return checked(2 + (numeroPostazioni * RiservaPartitaSingola(regole)));
+        return checked(2 * (numeroPostazioni + 1));
     }
 
     public static bool DeveMescolare(Sabot sabot, int riserva)
@@ -41,7 +36,7 @@ internal sealed class AccumulatorePenetrazione
     /// <summary>Da chiamare prima di mescolare, quando il sabot e ancora consumato.</summary>
     public void Registra(Sabot sabot)
     {
-        _somma += sabot.CarteDistribuite / (double)sabot.CarteTotali;
+        _somma += sabot.PenetrazioneRaggiunta;
         _rimescolamenti++;
         if (!sabot.CartaDiTaglioRaggiunta)
         {
