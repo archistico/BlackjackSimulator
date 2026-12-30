@@ -9,6 +9,7 @@ using BlackjackSimulator.Core.Strategies;
 using BlackjackSimulator.Play;
 using BlackjackSimulator.Probability.Dealer;
 using BlackjackSimulator.Probability.Player;
+using BlackjackSimulator.Reporting;
 using Terminal.Gui;
 
 namespace BlackjackSimulator.Core.Tests;
@@ -176,8 +177,11 @@ public sealed class CorrezioniAuditTests
         Assert.Null(risultato.PenetrazioneEffettivaMedia);
         Assert.Equal(0, risultato.MescolamentiAnticipati);
         string[] righe = EsportatoreCsvSessioniBlackjack.Esporta([risultato]).Split(Environment.NewLine);
-        Assert.EndsWith(",penetrazione_effettiva_media,mescolamenti_anticipati", righe[0]);
-        Assert.EndsWith(",,0", righe[1]);
+        string[] intestazioni = righe[0].Split(',');
+        string[] valori = righe[1].Split(',');
+        Assert.Equal(intestazioni.Length, valori.Length);
+        Assert.Equal(string.Empty, valori[Array.IndexOf(intestazioni, "penetrazione_effettiva_media")]);
+        Assert.Equal("0", valori[Array.IndexOf(intestazioni, "mescolamenti_anticipati")]);
     }
 
     [Theory]
@@ -310,6 +314,8 @@ public sealed class CorrezioniAuditTests
 
     private sealed class StrategiaSpia : IStrategiaGiocoBlackjack
     {
+        public HashSet<bool> RegoleDas { get; } = [];
+
         private readonly StrategiaBaseBlackjack _base = new();
 
         public string Nome => "Spia";
@@ -318,6 +324,7 @@ public sealed class CorrezioniAuditTests
 
         public AzioneGiocatoreBlackjack ScegliAzione(ContestoDecisioneBlackjack contesto)
         {
+            RegoleDas.Add(contesto.RaddoppioDopoSplitConsentito);
             AzioneGiocatoreBlackjack azione = _base.ScegliAzione(contesto);
             if (!contesto.IsSoft &&
                 contesto.Totale == 11 &&
@@ -329,6 +336,176 @@ public sealed class CorrezioniAuditTests
 
             return azione;
         }
+    }
+
+    [Fact]
+    public void A6_Margine_DistinguePuntateInizialiETotalePuntato()
+    {
+        const int Round = 5000;
+        var sabot = ConfigurazioneSabot.BlackjackStandard(6, 0.75);
+        RegoleRoundBlackjack regole = RegoleRoundBlackjack.StandardS17();
+        RisultatoSessioneBlackjack sessione = new RunnerSessioneBlackjack().Esegui(
+            new ConfigurazioneSessioneBlackjack(Round, 11, sabot, regole),
+            new StrategiaBaseBlackjack(), new StrategiaPuntataFissaBlackjack(10m));
+        RisultatoSessioneCasinoBlackjack casino = new RunnerSessioneCasinoBlackjack().Esegui(
+            new ConfigurazioneSessioneCasinoBlackjack(
+                Round, 11, sabot, RegoleCasinoBlackjack.DidatticheStandard(regole),
+                Enumerable.Range(1, 2).Select(numero => new ConfigurazioneGiocatoreCasinoBlackjack(
+                    $"G{numero}", new StrategiaBaseBlackjack(), new StrategiaPuntataFissaBlackjack(10m),
+                    new StrategiaAssicurazioneSempreBlackjack(), 1m, 1m))));
+
+        Assert.Equal(Round * 10m, sessione.TotalePuntateIniziali);
+        Assert.True(sessione.TotalePuntato > sessione.TotalePuntateIniziali);
+        // Con puntata fissa il margine iniziale coincide con la perdita media per round in unita.
+        Assert.Equal(-sessione.MediaProfittoPerRound / 10d, sessione.MargineBancoPerPuntataIniziale, 9);
+        Assert.Equal((double)(sessione.ProfittoBanco / sessione.TotalePuntato), sessione.MargineBancoOsservato, 12);
+
+        // Assicurazione e side bet restano fuori sia dal numeratore sia dal denominatore.
+        Assert.Equal(Round * 20m, casino.TotalePuntateIniziali);
+        Assert.Equal(
+            (double)((casino.PuntatoPrincipale - casino.RestituitoPrincipale) / (Round * 20m)),
+            casino.MarginePrincipalePerPuntataIniziale,
+            12);
+
+        string[] righeCasino = EsportatoreCsvCasinoBlackjack.Esporta(casino)
+            .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Single(righeCasino.Select(riga => riga.Split(',').Length).Distinct());
+    }
+
+    [Theory]
+    [InlineData(Rango.Quattro, Rango.Cinque, Dividi, Hit)]
+    [InlineData(Rango.Quattro, Rango.Sei, Dividi, Hit)]
+    [InlineData(Rango.Due, Rango.Due, Dividi, Hit)]
+    [InlineData(Rango.Tre, Rango.Tre, Dividi, Hit)]
+    [InlineData(Rango.Sei, Rango.Due, Dividi, Hit)]
+    [InlineData(Rango.Due, Rango.Quattro, Dividi, Dividi)]
+    [InlineData(Rango.Sei, Rango.Tre, Dividi, Dividi)]
+    [InlineData(Rango.Otto, Rango.Dieci, Dividi, Dividi)]
+    public void A7_Coppie_SeguonoLaRegolaDas(
+        Rango coppia, Rango banco, AzioneGiocatoreBlackjack attesaDas, AzioneGiocatoreBlackjack attesaSenzaDas)
+    {
+        foreach ((bool das, AzioneGiocatoreBlackjack attesa) in new[] { (true, attesaDas), (false, attesaSenzaDas) })
+        {
+            // Il raddoppio e offerto sulla coppia iniziale in entrambi i casi.
+            ContestoTurnoInterattivoBlackjack turno =
+                Turno(C(coppia), C(coppia), C(banco), h17: false, Hit, Stand, Raddoppio, Dividi)
+                with { RaddoppioDopoSplitConsentito = das };
+            Assert.Equal(attesa, new MotoreAssistenteBlackjack().CreaSuggerimento(
+                turno, ProfiloAssistenteBlackjack.StrategiaBase, Conteggio(0)).AzioneConsigliata);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A7_Simulatori_TrasmettonoLaRegolaDas(bool das)
+    {
+        var regole = new RegoleRoundBlackjack(
+            RegoleBancoBlackjack.StaSuSoft17(), raddoppioDopoSplitConsentito: das);
+        var sabot = ConfigurazioneSabot.BlackjackStandard(6, 0.75);
+        var spiaRound = new StrategiaSpia();
+        var spiaCasino = new StrategiaSpia();
+        new RunnerSessioneBlackjack().Esegui(
+            new ConfigurazioneSessioneBlackjack(100, 5, sabot, regole),
+            spiaRound, new StrategiaPuntataFissaBlackjack(1m));
+        new RunnerSessioneCasinoBlackjack().Esegui(new ConfigurazioneSessioneCasinoBlackjack(
+            100, 5, sabot, RegoleCasinoBlackjack.DidatticheStandard(regole),
+            [new ConfigurazioneGiocatoreCasinoBlackjack(
+                "Spia", spiaCasino, new StrategiaPuntataFissaBlackjack(1m),
+                new StrategiaAssicurazioneMaiBlackjack(), 0m, 0m)]));
+        var interfaccia = new InterfacciaSpia();
+        EseguiPartita(5, saldo: 1000m, interfaccia, regole, round: 20);
+
+        Assert.Equal([das], spiaRound.RegoleDas);
+        Assert.Equal([das], spiaCasino.RegoleDas);
+        Assert.Equal([das], interfaccia.RegoleDas);
+    }
+
+    [Theory]
+    [InlineData(10, false)]
+    [InlineData(12, true)]
+    public void A8_Assicurazione_OffertaSoloConSaldoResiduo(int saldo, bool offertaAttesa)
+    {
+        int assiScoperti = 0;
+        for (int seed = 1; seed <= 100; seed++)
+        {
+            var interfaccia = new InterfacciaSpia();
+            TrascrizioneRoundBlackjack round = Assert.Single(EseguiPartita(
+                seed, saldo, interfaccia, RegoleRoundBlackjack.StandardS17(), round: 1).Round);
+            bool asso = round.CarteBancoFinali[0].Rango == Rango.Asso;
+            assiScoperti += asso ? 1 : 0;
+            Assert.Equal(asso && offertaAttesa, round.DecisioneAssicurazione is not null);
+            Assert.Equal(asso && offertaAttesa ? [2m] : Array.Empty<decimal>(), interfaccia.MassimiAssicurazione);
+        }
+
+        Assert.True(assiScoperti > 0);
+    }
+
+    [Fact]
+    public void A9_DestinazioneReport_SiControllaSenzaDataset()
+    {
+        string cartella = Path.Combine(Path.GetTempPath(), $"blackjack-a9-{Guid.NewGuid():N}");
+        string file = Path.Combine(cartella, "esistente.txt");
+        EsportatoreReportDidattico.VerificaDestinazione(cartella);
+        Assert.False(Directory.Exists(cartella));
+        Directory.CreateDirectory(cartella);
+        try
+        {
+            EsportatoreReportDidattico.VerificaDestinazione(cartella);
+            File.WriteAllText(file, "x");
+            Assert.Throws<IOException>(() => EsportatoreReportDidattico.VerificaDestinazione(cartella));
+            Assert.Throws<IOException>(() => EsportatoreReportDidattico.VerificaDestinazione(file, sovrascrivi: true));
+            EsportatoreReportDidattico.VerificaDestinazione(cartella, sovrascrivi: true);
+            Assert.True(File.Exists(file));
+        }
+        finally
+        {
+            Directory.Delete(cartella, recursive: true);
+        }
+    }
+
+    private static TrascrizioneSessioneBlackjack EseguiPartita(
+        int seed, decimal saldo, InterfacciaSpia interfaccia, RegoleRoundBlackjack regole, int round) =>
+        new SessioneInterattivaBlackjack().Esegui(
+            new ConfigurazionePartitaInterattivaBlackjack(
+                "Test", seed, ConfigurazioneSabot.BlackjackStandard(6, 0.75),
+                new RegoleCasinoBlackjack(regole, assicurazioneConsentita: true),
+                saldo, 10m, round,
+                new ConfigurazioneAssistenteBlackjack(
+                    ModalitaAssistenteBlackjack.Assistito, ProfiloAssistenteBlackjack.StrategiaBase)),
+            interfaccia);
+
+    private sealed class InterfacciaSpia : IInterfacciaPartitaBlackjack
+    {
+        public HashSet<bool> RegoleDas { get; } = [];
+        public List<decimal> MassimiAssicurazione { get; } = [];
+
+        public SceltaPuntataInterattivaBlackjack RichiediPuntata(ContestoPuntataInterattivaBlackjack contesto) =>
+            SceltaPuntataInterattivaBlackjack.Conferma(10m);
+
+        public SceltaAssicurazioneInterattivaBlackjack RichiediAssicurazione(
+            ContestoAssicurazioneInterattivaBlackjack contesto,
+            ContestoAssistenteAssicurazioneBlackjack assistente)
+        {
+            MassimiAssicurazione.Add(contesto.PuntataMassima);
+            return new(0m, false);
+        }
+
+        public SceltaAzioneInterattivaBlackjack RichiediAzione(
+            ContestoTurnoInterattivoBlackjack contesto,
+            ContestoAssistenteDecisioneBlackjack assistente)
+        {
+            RegoleDas.Add(contesto.RaddoppioDopoSplitConsentito);
+            return new(Stand, false);
+        }
+
+        public bool RichiediNuovoRound(int prossimoRound, decimal saldo) => saldo >= 10m;
+        public void MostraInizioSessione(InformazioniInizioSessioneBlackjack informazioni) { }
+        public void MostraMescolamento(int numeroMescolamento, int carteTotali) { }
+        public void MostraFeedbackDecisione(FeedbackDecisioneBlackjack feedback) { }
+        public void MostraEsitoRound(RiepilogoRoundInterattivoBlackjack riepilogo) { }
+        public void MostraRevisioneRound(RiepilogoCoachingRoundBlackjack riepilogo) { }
+        public void MostraFineSessione(RiepilogoFineSessioneBlackjack riepilogo) { }
     }
 
     private static ComposizioneSabotBlackjack Residua(IEnumerable<Carta> visibili)

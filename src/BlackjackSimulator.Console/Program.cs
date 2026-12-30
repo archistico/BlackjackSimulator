@@ -185,6 +185,10 @@ internal static class Program
         OpzioniConsole opzioni,
         int seed)
     {
+        string cartellaReport = opzioni.CartellaReport
+            ?? throw new InvalidOperationException("La cartella del report non e stata specificata.");
+        EsportatoreReportDidattico.VerificaDestinazione(cartellaReport);
+
         int numeroRound = opzioni.NumeroRound == 1 ? 10_000 : opzioni.NumeroRound;
         var sessione = new ConfigurazioneSessioneBlackjack(
             numeroRound,
@@ -223,14 +227,13 @@ internal static class Program
         Console.WriteLine($"Generazione dataset: {numeroRound} round principali, " +
                           $"{opzioni.NumeroSessioniReport} sessioni da {opzioni.RoundPerSessioneReport} round.");
         DatasetReportDidattico dataset = new GeneratoreDatasetReportDidattico().Genera(configurazione);
-        string cartellaReport = opzioni.CartellaReport
-            ?? throw new InvalidOperationException("La cartella del report non e stata specificata.");
         EsportatoreReportDidattico.Scrivi(cartellaReport, dataset);
         string percorso = Path.GetFullPath(cartellaReport);
         Console.WriteLine($"Report creato in: {percorso}");
         Console.WriteLine($"Aprire: {Path.Combine(percorso, "index.html")}");
         Console.WriteLine($"Profitto giocatore osservato: {FormattaImportoConSegno(dataset.SessionePrincipale.ProfittoGiocatore)}");
-        Console.WriteLine($"RTP / margine banco: {dataset.SessionePrincipale.Rtp:P4} / {dataset.SessionePrincipale.MargineBancoOsservato:P4}");
+        Console.WriteLine($"RTP / margine banco sul totale puntato: {dataset.SessionePrincipale.Rtp:P4} / {dataset.SessionePrincipale.MargineBancoOsservato:P4}");
+        Console.WriteLine($"Margine banco per puntata iniziale: {dataset.SessionePrincipale.MargineBancoPerPuntataIniziale:P4}");
     }
 
     private static void EseguiSessioneCasino(
@@ -299,8 +302,10 @@ internal static class Program
             risultato.MescolamentiAnticipati));
         Console.WriteLine($"Totale puntato:            {FormattaImporto(risultato.TotalePuntato)}");
         Console.WriteLine($"Profitto casino:           {FormattaImportoConSegno(risultato.ProfittoCasino)}");
+        Console.WriteLine("Margini riferiti al totale puntato, salvo diversa indicazione.");
         Console.WriteLine($"RTP / margine casino:      {risultato.RtpComplessivo:P4} / {risultato.MargineCasinoComplessivo:P4}");
         Console.WriteLine($"Margine principale:        {risultato.Margine(CategoriaPuntataCasinoBlackjack.Principale):P4}");
+        Console.WriteLine($"  per puntata iniziale:    {risultato.MarginePrincipalePerPuntataIniziale:P4}");
         Console.WriteLine($"Margine assicurazione:     {risultato.Margine(CategoriaPuntataCasinoBlackjack.Assicurazione):P4}");
         Console.WriteLine($"Margine Perfect Pairs:     {risultato.Margine(CategoriaPuntataCasinoBlackjack.PerfectPairs):P4}");
         Console.WriteLine($"Margine 21+3:              {risultato.Margine(CategoriaPuntataCasinoBlackjack.VentunoPiuTre):P4}");
@@ -427,7 +432,8 @@ internal static class Program
             Console.WriteLine($"Totale / media puntata:   {FormattaImporto(risultato.TotalePuntato)} / {FormattaImporto(risultato.PuntataMedia)}");
             Console.WriteLine($"Profitto giocatore:       {FormattaImportoConSegno(risultato.ProfittoGiocatore)}");
             Console.WriteLine($"Profitto banco:           {FormattaImportoConSegno(risultato.ProfittoBanco)}");
-            Console.WriteLine($"RTP / margine banco:      {risultato.Rtp:P4} / {risultato.MargineBancoOsservato:P4}");
+            Console.WriteLine($"RTP / margine sul puntato: {risultato.Rtp:P4} / {risultato.MargineBancoOsservato:P4}");
+            Console.WriteLine($"Margine su punt. iniziale: {risultato.MargineBancoPerPuntataIniziale:P4}");
             Console.WriteLine($"EV per unita puntata:     {risultato.ValoreAttesoPerUnitaPuntata:+0.000000;-0.000000;0.000000}");
             Console.WriteLine($"Media / dev. std. round:  {risultato.MediaProfittoPerRound:0.0000} / {risultato.DeviazioneStandardProfittoPerRound:0.0000}");
             Console.WriteLine($"Errore standard:          {risultato.ErroreStandardProfittoPerRound:0.0000}");

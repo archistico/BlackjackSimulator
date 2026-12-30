@@ -4,7 +4,7 @@ using BlackjackSimulator.Core.Cards;
 namespace BlackjackSimulator.Core.Strategies;
 
 /// <summary>
-/// Strategia base tabellare educativa per tavoli multi-deck con DAS.
+/// Strategia base tabellare educativa per tavoli multi-deck, con o senza DAS.
 /// La tabella di partenza e S17; con H17 si applicano le differenze di <see cref="ScegliDifferenzaH17"/>.
 /// La strategia usa soltanto le azioni offerte dal motore e applica fallback
 /// conservativi quando una regola del tavolo disabilita split, double o surrender.
@@ -42,6 +42,7 @@ public sealed class StrategiaBaseBlackjack : IStrategiaGiocoBlackjack
         if (contesto.IsCoppia && splitDisponibile && DeveDividere(
                 contesto.CarteGiocatore[0].Rango,
                 valoreBanco,
+                contesto.RaddoppioDopoSplitConsentito &&
                 Consente(contesto, AzioneGiocatoreBlackjack.DoubleDown)))
         {
             return AzioneGiocatoreBlackjack.Split;

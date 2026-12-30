@@ -86,7 +86,12 @@ public sealed class SessioneInterattivaBlackjack
             decimal puntataAssicurazione = 0m;
             TrascrizioneDecisioneAssicurazioneBlackjack? decisioneAssicurazione = null;
             FeedbackAssicurazioneBlackjack? feedbackAssicurazione = null;
-            if (tavolo.AssicurazioneDisponibile)
+            // Senza saldo residuo non c'e una scelta da offrire ne da valutare.
+            if (tavolo.AssicurazioneDisponibile && conto.Saldo <= 0m)
+            {
+                tavolo.ChiudiOffertaAssicurazione();
+            }
+            else if (tavolo.AssicurazioneDisponibile)
             {
                 decimal massimoRegole = tavolo.PuntataMassimaAssicurazione(0);
                 decimal massimoDisponibile = Math.Min(massimoRegole, conto.Saldo);
@@ -165,7 +170,7 @@ public sealed class SessioneInterattivaBlackjack
                     tavolo,
                     conto,
                     numeroRound,
-                    configurazione.Regole.RegoleRound.RegoleBanco.PescaSuSoft17);
+                    configurazione.Regole.RegoleRound);
                 StatoConteggioHiLo statoConteggio = contatore.CreaStato(sabot.CarteRimanenti, sabot.CarteTotali);
                 SuggerimentoDecisioneBlackjack suggerimento = CreaSuggerimentoDecisione(
                     assistente,
@@ -424,7 +429,7 @@ public sealed class SessioneInterattivaBlackjack
         RoundTavoloBlackjack tavolo,
         ContoGiocatoreBlackjack conto,
         int numeroRound,
-        bool bancoPescaSuSoft17)
+        RegoleRoundBlackjack regole)
     {
         PostazioneTavoloBlackjack postazione = tavolo.PostazioneAttiva
             ?? throw new InvalidOperationException("Postazione attiva non disponibile.");
@@ -454,7 +459,8 @@ public sealed class SessioneInterattivaBlackjack
             mano.Puntata,
             conto.Saldo,
             Array.AsReadOnly(mani),
-            bancoPescaSuSoft17);
+            regole.RegoleBanco.PescaSuSoft17,
+            regole.RaddoppioDopoSplitConsentito);
     }
 
     private static TrascrizioneRoundBlackjack CreaTrascrizioneRound(

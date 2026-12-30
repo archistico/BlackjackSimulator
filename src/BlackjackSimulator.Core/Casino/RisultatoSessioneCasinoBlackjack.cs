@@ -17,7 +17,8 @@ public sealed record RisultatoSessioneCasinoBlackjack
         IntervalloConfidenza intervalloConfidenzaMedia,
         double trueCountMedioAllaPuntata,
         double? penetrazioneEffettivaMedia,
-        int mescolamentiAnticipati)
+        int mescolamentiAnticipati,
+        decimal totalePuntateIniziali)
     {
         RisultatoGiocatoreCasinoBlackjack[] elenco = giocatori.ToArray();
         if (elenco.Length == 0)
@@ -38,6 +39,7 @@ public sealed record RisultatoSessioneCasinoBlackjack
         TrueCountMedioAllaPuntata = trueCountMedioAllaPuntata;
         PenetrazioneEffettivaMedia = penetrazioneEffettivaMedia;
         MescolamentiAnticipati = mescolamentiAnticipati;
+        TotalePuntateIniziali = totalePuntateIniziali;
     }
 
     public int Seed { get; }
@@ -61,6 +63,14 @@ public sealed record RisultatoSessioneCasinoBlackjack
 
     /// <summary>Rimescolamenti imposti dalla riserva prima di raggiungere la carta di taglio.</summary>
     public int MescolamentiAnticipati { get; }
+
+    /// <summary>Somma delle puntate principali di apertura, senza split, raddoppi e puntate aggiuntive.</summary>
+    public decimal TotalePuntateIniziali { get; }
+
+    /// <summary>Margine del solo gioco principale riferito alle puntate iniziali.</summary>
+    public double MarginePrincipalePerPuntataIniziale => TotalePuntateIniziali == 0m
+        ? 0d
+        : (double)((PuntatoPrincipale - RestituitoPrincipale) / TotalePuntateIniziali);
 
     public decimal PuntatoPrincipale => Giocatori.Sum(giocatore => giocatore.PuntatoPrincipale);
     public decimal RestituitoPrincipale => Giocatori.Sum(giocatore => giocatore.RestituitoPrincipale);

@@ -40,6 +40,8 @@ public sealed class RoundBlackjack
 
     public bool BancoPescaSuSoft17 => _regole.RegoleBanco.PescaSuSoft17;
 
+    public bool RaddoppioDopoSplitConsentito => _regole.RaddoppioDopoSplitConsentito;
+
     public StatoRoundBlackjack Stato { get; private set; } = StatoRoundBlackjack.NonAvviato;
 
     public int CarteRimanenti => _sorgenteCarte.CarteRimanenti;

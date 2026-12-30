@@ -516,8 +516,8 @@ try {
         $testCases += ([regex]::Matches($source, '\[InlineData\(')).Count
         $testCases += ([regex]::Matches($source, '\[MemberData\(')).Count
     }
-    if ($testCases -lt 1135) {
-        throw "M17.4 expected at least 1135 cumulative test cases; found $testCases."
+    if ($testCases -lt 1149) {
+        throw "M17.4 expected at least 1149 cumulative test cases; found $testCases."
     }
 
     Write-Host 'BLACKJACK SIMULATOR FULL VALIDATION PASSED'

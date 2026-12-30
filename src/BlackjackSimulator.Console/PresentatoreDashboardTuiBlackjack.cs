@@ -149,6 +149,8 @@ internal static class PresentatoreDashboardTuiBlackjack
             FormattableString.Invariant(
                 $"EV giocatore / RTP / margine banco: {risultato.ValoreAttesoPerUnitaPuntata:+0.000000;-0.000000;0.000000} / {risultato.Rtp:P4} / {risultato.MargineBancoOsservato:P4}"),
             FormattableString.Invariant(
+                $"Margine banco per puntata iniziale: {risultato.MargineBancoPerPuntataIniziale:P4} (gli altri valori sono sul totale puntato)"),
+            FormattableString.Invariant(
                 $"Media / varianza / dev. std.: {risultato.MediaProfittoPerRound:0.0000} / {risultato.VarianzaProfittoPerRound:0.0000} / {risultato.DeviazioneStandardProfittoPerRound:0.0000}"),
             FormattableString.Invariant(
                 $"IC {intervallo.Livello:P0}: [{intervallo.LimiteInferiore:0.0000}, {intervallo.LimiteSuperiore:0.0000}]"),
@@ -179,6 +181,8 @@ internal static class PresentatoreDashboardTuiBlackjack
                 $"Puntato / profitto giocatori: {risultato.TotalePuntato:0.00} / {risultato.ProfittoGiocatori:+0.00;-0.00;0.00}"),
             FormattableString.Invariant(
                 $"RTP / margine casino: {risultato.RtpComplessivo:P4} / {risultato.MargineCasinoComplessivo:P4}"),
+            FormattableString.Invariant(
+                $"Margine principale per puntata iniziale: {risultato.MarginePrincipalePerPuntataIniziale:P4} (gli altri valori sono sul totale puntato)"),
             FormattableString.Invariant(
                 $"Varianza / dev. std. profitto per round: {risultato.VarianzaProfittoCasinoPerRound:0.0000} / {risultato.DeviazioneStandardProfittoCasinoPerRound:0.0000}"),
             FormattableString.Invariant(

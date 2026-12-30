@@ -41,6 +41,7 @@ public sealed class RunnerSessioneBlackjack
         int doubleDown = 0;
         int split = 0;
         int surrender = 0;
+        decimal totalePuntateIniziali = 0m;
         decimal totalePuntato = 0m;
         decimal restituzioneTotale = 0m;
         var statistiche = new StatisticheOnline();
@@ -104,6 +105,7 @@ public sealed class RunnerSessioneBlackjack
             RisultatoRoundBlackjack risultato = round.Risultato
                 ?? throw new InvalidOperationException("Il round simulato non ha prodotto un risultato.");
 
+            totalePuntateIniziali = checked(totalePuntateIniziali + puntata);
             totalePuntato = checked(totalePuntato + risultato.Puntata);
             restituzioneTotale = checked(restituzioneTotale + risultato.RestituzioneAlGiocatore);
             statistiche.Aggiungi((double)risultato.VariazioneNettaGiocatore);
@@ -199,6 +201,7 @@ public sealed class RunnerSessioneBlackjack
             trueCountMassimo,
             roundConTrueCountPositivo,
             penetrazione.Media,
-            penetrazione.Anticipati);
+            penetrazione.Anticipati,
+            totalePuntateIniziali);
     }
 }

@@ -36,6 +36,7 @@ public sealed class RunnerSessioneCasinoBlackjack
             configurazione.Giocatori.Count);
         var penetrazione = new AccumulatorePenetrazione();
         int roundDaMescolamento = 0;
+        decimal totalePuntateIniziali = 0m;
         decimal totalePuntatoCumulativo = 0m;
         decimal profittoCasinoCumulativo = 0m;
         double quantile = DistribuzioneNormaleStandard.Quantile(
@@ -72,6 +73,7 @@ public sealed class RunnerSessioneCasinoBlackjack
                         $"La strategia di puntata di {accumulatore.Configurazione.Nome} ha restituito un valore non positivo.");
                 }
 
+                totalePuntateIniziali = checked(totalePuntateIniziali + puntataPrincipale);
                 decimal esposizionePrincipale = checked(
                     puntataPrincipale *
                     configurazione.Regole.RegoleRound.NumeroMassimoManiDopoSplit *
@@ -206,7 +208,8 @@ public sealed class RunnerSessioneCasinoBlackjack
             intervallo,
             statisticheTrueCount.Media,
             penetrazione.Media,
-            penetrazione.Anticipati);
+            penetrazione.Anticipati,
+            totalePuntateIniziali);
     }
 
     private sealed class AccumulatoreGiocatore

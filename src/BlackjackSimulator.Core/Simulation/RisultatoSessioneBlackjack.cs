@@ -29,7 +29,8 @@ public sealed record RisultatoSessioneBlackjack
         int trueCountMassimoAllaPuntata,
         int roundConTrueCountPositivo,
         double? penetrazioneEffettivaMedia,
-        int mescolamentiAnticipati)
+        int mescolamentiAnticipati,
+        decimal totalePuntateIniziali)
     {
         NomeStrategiaGioco = nomeStrategiaGioco;
         NomeStrategiaPuntata = nomeStrategiaPuntata;
@@ -58,6 +59,7 @@ public sealed record RisultatoSessioneBlackjack
         RoundConTrueCountPositivo = roundConTrueCountPositivo;
         PenetrazioneEffettivaMedia = penetrazioneEffettivaMedia;
         MescolamentiAnticipati = mescolamentiAnticipati;
+        TotalePuntateIniziali = totalePuntateIniziali;
     }
 
     public string NomeStrategiaGioco { get; }
@@ -100,6 +102,10 @@ public sealed record RisultatoSessioneBlackjack
     /// <summary>Rimescolamenti imposti dalla riserva prima di raggiungere la carta di taglio.</summary>
     public int MescolamentiAnticipati { get; }
 
+    /// <summary>Somma delle sole puntate di apertura dei round, senza split e raddoppi.</summary>
+    public decimal TotalePuntateIniziali { get; }
+
+    /// <summary>Tutte le somme impegnate, compresi split e raddoppi.</summary>
     public decimal TotalePuntato { get; }
 
     public decimal RestituzioneTotale { get; }
@@ -116,6 +122,15 @@ public sealed record RisultatoSessioneBlackjack
         ? 0d
         : (double)(RestituzioneTotale / TotalePuntato);
 
+    /// <summary>
+    /// Margine del banco sulle puntate iniziali: e la definizione usata di solito
+    /// quando si pubblica il margine di un tavolo.
+    /// </summary>
+    public double MargineBancoPerPuntataIniziale => TotalePuntateIniziali == 0m
+        ? 0d
+        : (double)(ProfittoBanco / TotalePuntateIniziali);
+
+    /// <summary>Margine del banco sul totale puntato, compresi split e raddoppi.</summary>
     public double MargineBancoOsservato => TotalePuntato == 0m
         ? 0d
         : (double)(ProfittoBanco / TotalePuntato);

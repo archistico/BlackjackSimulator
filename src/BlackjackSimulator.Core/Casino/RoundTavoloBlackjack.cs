@@ -252,7 +252,8 @@ public sealed class RoundTavoloBlackjack
             IndiceManoAttiva.Value,
             PostazioneAttiva.Mani.Count,
             conteggioHiLo,
-            _regole.RegoleRound.RegoleBanco.PescaSuSoft17);
+            _regole.RegoleRound.RegoleBanco.PescaSuSoft17,
+            _regole.RegoleRound.RaddoppioDopoSplitConsentito);
     }
 
     public Carta Hit()

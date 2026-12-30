@@ -62,7 +62,8 @@ public sealed record ContestoTurnoInterattivoBlackjack(
     decimal PuntataMano,
     decimal SaldoDisponibile,
     IReadOnlyList<RiepilogoManoInCorsoBlackjack> Mani,
-    bool BancoPescaSuSoft17 = false);
+    bool BancoPescaSuSoft17 = false,
+    bool RaddoppioDopoSplitConsentito = true);
 
 public sealed record RiepilogoManoTerminataBlackjack(
     int IndiceMano,

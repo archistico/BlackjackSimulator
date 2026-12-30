@@ -322,7 +322,7 @@ for path in (root / 'tests').rglob('*.cs'):
     count += len(re.findall(r'\[Fact\]', source))
     count += len(re.findall(r'\[InlineData\(', source))
     count += len(re.findall(r'\[MemberData\(', source))
-assert count >= 1135, f'expected at least 1135 cumulative test cases, found {count}'
+assert count >= 1149, f'expected at least 1149 cumulative test cases, found {count}'
 PY_M17
 
 echo "BLACKJACK SIMULATOR FULL VALIDATION PASSED"

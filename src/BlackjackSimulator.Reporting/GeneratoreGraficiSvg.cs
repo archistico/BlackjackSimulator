@@ -47,7 +47,7 @@ public static class GeneratoreGraficiSvg
             "Margine osservato del banco per strategia",
             risultati.Select(r => r.NomeStrategiaGioco).ToArray(),
             risultati.Select(r => r.MargineBancoOsservato * 100d).ToArray(),
-            "Margine banco (%)");
+            "Margine banco sul totale puntato (%)");
 
     public static string ConfrontoConteggio(IReadOnlyList<RisultatoSessioneBlackjack> risultati) =>
         CreaBarre(
@@ -61,7 +61,7 @@ public static class GeneratoreGraficiSvg
             "Confronto Hi-Lo al variare dei mazzi",
             risultati.Select(r => $"{r.NumeroMazzi} mazzi").ToArray(),
             risultati.Select(r => r.MargineBancoOsservato * 100d).ToArray(),
-            "Margine banco (%)");
+            "Margine banco sul totale puntato (%)");
 
     public static string AndamentoCasino(IReadOnlyList<CampioneRoundCasinoBlackjack> campioni) =>
         CreaGraficoLinee(
@@ -78,7 +78,7 @@ public static class GeneratoreGraficiSvg
             "Effetto della penetrazione del sabot",
             risultati.Select(r => $"{N(r.Penetrazione * 100d)}%").ToArray(),
             risultati.Select(r => r.Risultato.MargineBancoOsservato * 100d).ToArray(),
-            "Margine banco (%)");
+            "Margine banco sul totale puntato (%)");
 
     public static string MarginiCasino(RisultatoSessioneCasinoBlackjack risultato)
     {
@@ -87,7 +87,7 @@ public static class GeneratoreGraficiSvg
             "Margine osservato del casino per categoria",
             categorie.Select(NomeCategoria).ToArray(),
             categorie.Select(categoria => risultato.Margine(categoria) * 100d).ToArray(),
-            "Margine casino (%)");
+            "Margine casino sul totale puntato (%)");
     }
 
     private static string CreaGraficoLinee(

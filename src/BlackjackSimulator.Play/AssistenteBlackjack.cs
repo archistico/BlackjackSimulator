@@ -145,7 +145,8 @@ public sealed class MotoreAssistenteBlackjack
             contesto.IndiceMano,
             contesto.NumeroMani,
             statoConteggio,
-            contesto.BancoPescaSuSoft17);
+            contesto.BancoPescaSuSoft17,
+            contesto.RaddoppioDopoSplitConsentito);
         AzioneGiocatoreBlackjack azioneBase = _strategiaBase.ScegliAzione(contestoStrategia);
         AzioneGiocatoreBlackjack azioneFinale = profilo == ProfiloAssistenteBlackjack.StrategiaBaseConDeviazioniHiLo
             ? _strategiaHiLo.ScegliAzione(contestoStrategia)

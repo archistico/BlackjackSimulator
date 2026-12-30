@@ -13,10 +13,10 @@ Registro dei difetti trovati nell'analisi completa del 30 dicembre 2026 (commit 
 | A3 | Alta | Con H17 i simulatori giocano la strategia S17 | eseguita | **Corretto** |
 | A4 | Alta | Indice Hi-Lo 12 contro 4 applicato fino a TC +1 | eseguita | **Corretto** |
 | A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | Parziale: riserva invariata |
-| A6 | Media | "Margine banco" calcolato sul totale puntato | eseguita | Aperto |
-| A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | Aperto |
-| A8 | Media | Assicurazione proposta senza saldo | lettura | Aperto |
-| A9 | Media | Il report controlla la cartella solo alla fine | lettura | Aperto |
+| A6 | Media | "Margine banco" calcolato sul totale puntato | eseguita | **Corretto** |
+| A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | **Corretto** |
+| A8 | Media | Assicurazione proposta senza saldo | eseguita | **Corretto** |
+| A9 | Media | Il report controlla la cartella solo alla fine | lettura | **Corretto** |
 | A10 | Media | Errore standard degli indici Hi-Lo non appaiato | lettura | Aperto |
 | A11 | Bassa | Differenze di modello e codice duplicato | lettura | Aperto |
 | A12 | Media | `validate.ps1` e `validate.sh` falliscono sul numero di test atteso | eseguita | **Corretto** |
@@ -41,6 +41,21 @@ La regola `tc <= 0` sul true count troncato faceva pescare per ogni TC reale sot
 - Il catalogo e `docs/data/M14_3_M6_INDEX_REFERENCE_DATASET.json` mantengono indice 0, con una nota sul true count reale.
 - Il messaggio dell'assistente sulle deviazioni mostra il true count reale con due decimali.
 - Residuo: 16 contro 10 (`tc >= 0`) sta già da TC reale -1, con pareggio a circa -0,14. L'effetto è piccolo; valutare insieme alla scelta generale tra troncamento e arrotondamento per difetto.
+
+### A6 - Definizione del margine
+I margini erano calcolati solo sul totale puntato, compresi raddoppi e split: circa il 12% in meno del margine per puntata iniziale, quello pubblicato di solito. Ora i risultati hanno anche `MargineBancoPerPuntataIniziale` e, per il tavolo casino, `MarginePrincipalePerPuntataIniziale`, che esclude assicurazione e side bet.
+
+- CLI, dashboard e report mostrano entrambi e dicono a quale base si riferiscono; i CSV hanno colonne nuove in coda.
+- I valori già esistenti e i grafici restano sul totale puntato.
+
+### A7 - Coppie senza DAS
+La strategia deduceva il DAS dal raddoppio offerto sulla coppia iniziale. Ora `ContestoDecisioneBlackjack.RaddoppioDopoSplitConsentito` porta la regola del tavolo a simulatori e assistente. Senza DAS non divide più 4-4 contro 5 e 6, 2-2 e 3-3 contro 2 e 3, 6-6 contro 2. CLI e TUI non espongono ancora la regola.
+
+### A8 - Assicurazione senza saldo
+Dopo una puntata pari al saldo l'assicurazione veniva proposta con massimo 0 e la scelta obbligata poteva risultare un errore. Ora non viene proposta né valutata.
+
+### A9 - Cartella del report
+La cartella non vuota era rifiutata solo dopo tutte le simulazioni. Ora `EsportatoreReportDidattico.VerificaDestinazione` la controlla prima di iniziare, e rifiuta anche un percorso che è un file.
 
 ### A12 - Conteggio dei test nella validazione
 `validate.ps1` e `validate.sh` pretendevano esattamente 1092 casi di test, già superati al commit di partenza. Ora richiedono un minimo: aggiungere test non rompe più la validazione, toglierne sì.
@@ -75,18 +90,6 @@ I confronti tra numeri di mazzi mescolano quindi due effetti.
 Fatto: i risultati riportano `PenetrazioneEffettivaMedia` e `MescolamentiAnticipati`, visibili in CLI, dashboard, report HTML e CSV (colonne aggiunte in coda). La regola è ora in un solo punto, `PoliticaMescolamentoBlackjack`. I risultati simulati non cambiano. La partita interattiva non mostra ancora il dato.
 
 Resta: ridurre la riserva, oggi pari a 30 carte per postazione con 4 mani. Cambierebbe tutti i risultati a pochi mazzi e richiede di gestire l'esaurimento del sabot a metà round.
-
-### A6 - Definizione del margine
-`RisultatoSessioneBlackjack.MargineBancoOsservato` e `Rtp` dividono per il totale puntato, compresi raddoppi e split. Il valore è circa il 12% più basso del margine per puntata iniziale, quello pubblicato di solito. Proposta: aggiungere il margine per puntata iniziale e distinguere le etichette.
-
-### A7 - Coppie senza DAS
-`StrategiaBaseBlackjack.ScegliAzione` deduce il DAS dalla disponibilità del raddoppio sulla coppia iniziale. Con il DAS disabilitato, 4-4 contro 5 viene diviso (EV 0,095) invece di raddoppiato (0,162), con 1 mazzo e 2 mani. Dalla lettura vale anche per 2-2 e 3-3 contro 2 e 3 e per 6-6 contro 2. CLI e TUI oggi non espongono questa regola. Proposta: portarla nel contesto di decisione, come per H17.
-
-### A8 - Assicurazione senza saldo
-`SessioneInterattivaBlackjack`: dopo una puntata pari al saldo l'offerta compare con massimo 0. Se il consiglio è di assicurarsi, `FeedbackAssicurazioneBlackjack.SceltaConforme` segna errore anche se non c'era scelta.
-
-### A9 - Cartella del report
-`EsportatoreReportDidattico.Scrivi` rifiuta una cartella non vuota solo dopo tutte le simulazioni. Proposta: controllarla prima di `GeneratoreDatasetReportDidattico.Genera`.
 
 ### A10 - Errore standard degli indici
 `ValutatorePuntoIndiceHiLoBlackjack` somma in quadratura gli errori delle due azioni, ma le stime usano gli stessi campioni. Proposta: calcolare l'errore sulla differenza appaiata.

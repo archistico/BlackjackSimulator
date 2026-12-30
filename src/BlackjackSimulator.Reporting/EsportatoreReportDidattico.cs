@@ -9,6 +9,25 @@ namespace BlackjackSimulator.Reporting;
 
 public static class EsportatoreReportDidattico
 {
+    /// <summary>
+    /// Controlla che il report possa essere scritto senza modificare nulla.
+    /// Va chiamato prima delle simulazioni, che possono durare a lungo.
+    /// </summary>
+    public static void VerificaDestinazione(string cartellaDestinazione, bool sovrascrivi = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(cartellaDestinazione);
+        string cartella = Path.GetFullPath(cartellaDestinazione);
+        if (File.Exists(cartella))
+        {
+            throw new IOException($"Il percorso del report e un file, non una cartella: {cartella}");
+        }
+
+        if (!sovrascrivi && Directory.Exists(cartella) && Directory.EnumerateFileSystemEntries(cartella).Any())
+        {
+            throw new IOException($"La cartella del report non e vuota: {cartella}");
+        }
+    }
+
     public static void Scrivi(
         string cartellaDestinazione,
         DatasetReportDidattico dataset,
@@ -16,14 +35,10 @@ public static class EsportatoreReportDidattico
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cartellaDestinazione);
         ArgumentNullException.ThrowIfNull(dataset);
+        VerificaDestinazione(cartellaDestinazione, sovrascrivi);
         string cartella = Path.GetFullPath(cartellaDestinazione);
-        if (Directory.Exists(cartella) && Directory.EnumerateFileSystemEntries(cartella).Any())
+        if (sovrascrivi && Directory.Exists(cartella))
         {
-            if (!sovrascrivi)
-            {
-                throw new IOException($"La cartella del report non e vuota: {cartella}");
-            }
-
             Directory.Delete(cartella, recursive: true);
         }
 
@@ -69,7 +84,8 @@ public static class EsportatoreReportDidattico
         Card(html, "Round", principale.RoundGiocati.ToString("N0", CultureInfo.GetCultureInfo("it-IT")));
         Card(html, "Profitto giocatore", Importo(principale.ProfittoGiocatore));
         Card(html, "RTP osservato", principale.Rtp.ToString("P4", CultureInfo.GetCultureInfo("it-IT")));
-        Card(html, "Margine banco", principale.MargineBancoOsservato.ToString("P4", CultureInfo.GetCultureInfo("it-IT")));
+        Card(html, "Margine banco per puntata iniziale", principale.MargineBancoPerPuntataIniziale.ToString("P4", CultureInfo.GetCultureInfo("it-IT")));
+        Card(html, "Margine banco sul totale puntato", principale.MargineBancoOsservato.ToString("P4", CultureInfo.GetCultureInfo("it-IT")));
         Card(html, "Deviazione standard/round", principale.DeviazioneStandardProfittoPerRound.ToString("0.0000", CultureInfo.GetCultureInfo("it-IT")));
         html.AppendLine("</div>");
         html.AppendLine($"<section class=\"note\"><h2>Come leggere il risultato</h2><p>{H(significativita)}</p><p>Il saldo finale misura anche la fortuna. La qualita delle decisioni verra valutata separatamente nelle milestone CLI e coaching.</p></section>");
