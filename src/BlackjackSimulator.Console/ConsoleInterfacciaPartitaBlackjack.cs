@@ -354,6 +354,14 @@ internal sealed class ConsoleInterfacciaPartitaBlackjack : IInterfacciaPartitaBl
         else
         {
             Console.WriteLine($"Fallback EV: {suggerimento.SupportoEv.MotivoFallback}.");
+            if (suggerimento.SupportoEv.HaEvParziali)
+            {
+                Console.WriteLine("EV netti disponibili (elenco incompleto):");
+                foreach (KeyValuePair<AzioneGiocatoreBlackjack, double> voce in suggerimento.SupportoEv.ValoriAttesi.OrderBy(voce => voce.Key))
+                {
+                    Console.WriteLine($"  {DescriviAzioneBreve(voce.Key),-12} {voce.Value,9:+0.000000;-0.000000;0.000000}");
+                }
+            }
         }
     }
 

@@ -27,7 +27,9 @@ public sealed record RisultatoSessioneBlackjack
         double trueCountMedioAllaPuntata,
         int trueCountMinimoAllaPuntata,
         int trueCountMassimoAllaPuntata,
-        int roundConTrueCountPositivo)
+        int roundConTrueCountPositivo,
+        double? penetrazioneEffettivaMedia,
+        int mescolamentiAnticipati)
     {
         NomeStrategiaGioco = nomeStrategiaGioco;
         NomeStrategiaPuntata = nomeStrategiaPuntata;
@@ -54,6 +56,8 @@ public sealed record RisultatoSessioneBlackjack
         TrueCountMinimoAllaPuntata = trueCountMinimoAllaPuntata;
         TrueCountMassimoAllaPuntata = trueCountMassimoAllaPuntata;
         RoundConTrueCountPositivo = roundConTrueCountPositivo;
+        PenetrazioneEffettivaMedia = penetrazioneEffettivaMedia;
+        MescolamentiAnticipati = mescolamentiAnticipati;
     }
 
     public string NomeStrategiaGioco { get; }
@@ -86,6 +90,15 @@ public sealed record RisultatoSessioneBlackjack
     public int NumeroMescolamenti { get; }
 
     public int NumeroRimescolamenti => Math.Max(0, NumeroMescolamenti - 1);
+
+    /// <summary>
+    /// Quota media di sabot distribuita al momento dei rimescolamenti; <c>null</c> se non ce ne sono stati.
+    /// Puo essere inferiore alla penetrazione configurata per effetto della riserva di sicurezza.
+    /// </summary>
+    public double? PenetrazioneEffettivaMedia { get; }
+
+    /// <summary>Rimescolamenti imposti dalla riserva prima di raggiungere la carta di taglio.</summary>
+    public int MescolamentiAnticipati { get; }
 
     public decimal TotalePuntato { get; }
 

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 using BlackjackSimulator.Core.Blackjack;
 using BlackjackSimulator.Core.Cards;
 using BlackjackSimulator.Core.Counting;
@@ -72,7 +73,15 @@ public sealed record SupportoEvDecisioneBlackjack
     public bool EvDisponibile => Origine == OrigineSupportoEvBlackjack.MotoreEsattoM12;
     public AzioneGiocatoreBlackjack AzioneConsigliata { get; }
     public AzioneGiocatoreBlackjack AzioneStrategiaM10 { get; }
+    /// <summary>
+    /// EV esatti per azione. In fallback puo contenere solo una parte delle azioni legali:
+    /// quei valori sono informativi e non determinano il consiglio ne la perdita EV.
+    /// </summary>
     public IReadOnlyDictionary<AzioneGiocatoreBlackjack, double> ValoriAttesi { get; }
+
+    [JsonIgnore]
+    public bool HaEvParziali => !EvDisponibile && ValoriAttesi.Count > 0;
+
     public IReadOnlyList<AzioneGiocatoreBlackjack> AzioniOttimali { get; }
     public MotivoFallbackSupportoEvBlackjack MotivoFallback { get; }
     public string Dettaglio { get; }

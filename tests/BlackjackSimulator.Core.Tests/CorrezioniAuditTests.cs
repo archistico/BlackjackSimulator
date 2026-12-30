@@ -1,3 +1,4 @@
+using BlackjackSimulator.Coaching.Ev;
 using BlackjackSimulator.ConsoleApp;
 using BlackjackSimulator.Core.Blackjack;
 using BlackjackSimulator.Core.Cards;
@@ -6,6 +7,8 @@ using BlackjackSimulator.Core.Counting;
 using BlackjackSimulator.Core.Simulation;
 using BlackjackSimulator.Core.Strategies;
 using BlackjackSimulator.Play;
+using BlackjackSimulator.Probability.Dealer;
+using BlackjackSimulator.Probability.Player;
 using Terminal.Gui;
 
 namespace BlackjackSimulator.Core.Tests;
@@ -55,6 +58,126 @@ public sealed class CorrezioniAuditTests
         {
             Application.Shutdown();
         }
+    }
+
+    [Theory]
+    [InlineData(Rango.Otto, MotivoFallbackSupportoEvBlackjack.BudgetSuperato)]
+    [InlineData(Rango.Re, MotivoFallbackSupportoEvBlackjack.SplitNonSupportatoNelContesto)]
+    public void A2_SplitNonCalcolabile_ConservaGliEvDelleAltreAzioni(
+        Rango coppia, MotivoFallbackSupportoEvBlackjack motivo)
+    {
+        Carta[] visibili = [C(coppia), new Carta(coppia, Seme.Fiori), C(Rango.Sei)];
+        ContestoTurnoInterattivoBlackjack turno =
+            Turno(visibili[0], visibili[1], visibili[2], h17: false, Hit, Stand, Raddoppio, Dividi);
+        var regole = new RegoleRoundBlackjack(
+            RegoleBancoBlackjack.StaSuSoft17(),
+            raddoppioDopoSplitConsentito: true,
+            numeroMassimoManiDopoSplit: 4);
+        RisultatoCalcoloValoreAttesoBlackjack diretto = new CalcolatoreValoreAttesoGiocatoreBlackjack().Calcola(
+            new RichiestaValoreAttesoGiocatoreBlackjack(
+                Residua(visibili),
+                new ManoProbabilitaBlackjack(visibili.Take(2)
+                    .Select(carta => CategoriaCartaBlackjackExtensions.DaRango(carta.Rango))),
+                CategoriaCartaBlackjack.Sei,
+                RegoleBancoBlackjack.StaSuSoft17()));
+
+        // Budget sufficiente per Hit/Stand/Double ma non per lo Split.
+        SupportoEvDecisioneBlackjack supporto = new ProviderSupportoEvOsservabileBlackjack(
+            configurazione: new ConfigurazioneAdapterEvOsservabileBlackjack(100_000))
+            .ValutaDecisione(new RichiestaSupportoEvDecisioneBlackjack(
+                1, visibili, 48, turno, regole,
+                ProfiloAssistenteBlackjack.StrategiaBase, Conteggio(0), false));
+
+        Assert.False(supporto.EvDisponibile);
+        Assert.True(supporto.HaEvParziali);
+        Assert.Equal(motivo, supporto.MotivoFallback);
+        Assert.Equal(supporto.AzioneStrategiaM10, supporto.AzioneConsigliata);
+        Assert.Equal(new[] { Hit, Stand, Raddoppio }.Order(), supporto.ValoriAttesi.Keys.Order());
+        Assert.All(supporto.ValoriAttesi, voce => Assert.Equal(diretto.ValoriAttesi[voce.Key], voce.Value, 12));
+        Assert.Null(supporto.PerditaEv(Hit));
+
+        string pannello = PresentatoreTavoloTuiBlackjack.CreaPannelloSuggerimento(
+            new MotoreAssistenteBlackjack().CreaSuggerimento(
+                turno, ProfiloAssistenteBlackjack.StrategiaBase, Conteggio(0)) with { SupportoEv = supporto });
+        Assert.Contains("elenco incompleto", pannello);
+        Assert.Contains(CatalogoAzioniTavoloTuiBlackjack.Descrivi(Hit), pannello);
+    }
+
+    [Theory]
+    [InlineData(6, Rango.Due)]
+    [InlineData(8, Rango.Due)]
+    [InlineData(6, Rango.Sei)]
+    public void A2_BudgetPredefinito_CopreLeManiSoftBasse(int mazzi, Rango seconda)
+    {
+        Carta[] visibili = [C(Rango.Asso), C(seconda), C(Rango.Due)];
+        int residue = (mazzi * 52) - 4;
+
+        SupportoEvDecisioneBlackjack supporto = new ProviderSupportoEvOsservabileBlackjack()
+            .ValutaDecisione(new RichiestaSupportoEvDecisioneBlackjack(
+                mazzi, visibili, residue,
+                Turno(visibili[0], visibili[1], visibili[2], h17: false, Hit, Stand, Raddoppio),
+                RegoleRoundBlackjack.StandardS17(),
+                ProfiloAssistenteBlackjack.StrategiaBase, Conteggio(0), false));
+
+        Assert.True(supporto.EvDisponibile, supporto.Dettaglio);
+        Assert.Equal(3, supporto.ValoriAttesi.Count);
+    }
+
+    [Theory]
+    [InlineData(6, 1, false)]
+    [InlineData(1, 1, true)]
+    [InlineData(6, 7, true)]
+    public void A5_Risultati_RiportanoLaPenetrazioneEffettiva(int mazzi, int giocatori, bool anticipata)
+    {
+        const double Configurata = 0.75;
+        var osservatore = new SpiaPenetrazione();
+        ConfigurazioneSabot sabot = ConfigurazioneSabot.BlackjackStandard(mazzi, Configurata);
+        double? effettiva;
+        int anticipati;
+        int rimescolamenti;
+        if (giocatori == 1)
+        {
+            RisultatoSessioneBlackjack risultato = new RunnerSessioneBlackjack().Esegui(
+                new ConfigurazioneSessioneBlackjack(2000, 7, sabot, RegoleRoundBlackjack.StandardS17()),
+                new StrategiaBaseBlackjack(), new StrategiaPuntataFissaBlackjack(1m), osservatore);
+            (effettiva, anticipati, rimescolamenti) =
+                (risultato.PenetrazioneEffettivaMedia, risultato.MescolamentiAnticipati, risultato.NumeroRimescolamenti);
+        }
+        else
+        {
+            RisultatoSessioneCasinoBlackjack risultato = new RunnerSessioneCasinoBlackjack().Esegui(
+                new ConfigurazioneSessioneCasinoBlackjack(
+                    2000, 7, sabot, RegoleCasinoBlackjack.DidatticheStandard(RegoleRoundBlackjack.StandardS17()),
+                    Enumerable.Range(1, giocatori).Select(numero => new ConfigurazioneGiocatoreCasinoBlackjack(
+                        $"G{numero}", new StrategiaBaseBlackjack(), new StrategiaPuntataFissaBlackjack(1m),
+                        new StrategiaAssicurazioneMaiBlackjack(), 0m, 0m))),
+                osservatore);
+            (effettiva, anticipati, rimescolamenti) =
+                (risultato.PenetrazioneEffettivaMedia, risultato.MescolamentiAnticipati, risultato.NumeroRimescolamenti);
+        }
+
+        // Ricostruzione indipendente: le carte residue risalgono solo dopo un rimescolamento.
+        Assert.Equal(osservatore.Rimescolamenti, rimescolamenti);
+        Assert.Equal(osservatore.Media(mazzi * 52), effettiva!.Value, 10);
+        Assert.Equal(anticipata, anticipati > 0);
+        Assert.Equal(anticipata, effettiva < Configurata);
+        Assert.Equal(anticipata, PresentatoreDashboardTuiBlackjack
+            .DescriviPenetrazione(effettiva, anticipati).Contains("anticipati"));
+    }
+
+    [Fact]
+    public void A5_SenzaRimescolamenti_LaPenetrazioneNonEDisponibile()
+    {
+        RisultatoSessioneBlackjack risultato = new RunnerSessioneBlackjack().Esegui(
+            new ConfigurazioneSessioneBlackjack(
+                1, 7, ConfigurazioneSabot.BlackjackStandard(6, 0.75), RegoleRoundBlackjack.StandardS17()),
+            new StrategiaBaseBlackjack(), new StrategiaPuntataFissaBlackjack(1m));
+
+        Assert.Null(risultato.PenetrazioneEffettivaMedia);
+        Assert.Equal(0, risultato.MescolamentiAnticipati);
+        string[] righe = EsportatoreCsvSessioniBlackjack.Esporta([risultato]).Split(Environment.NewLine);
+        Assert.EndsWith(",penetrazione_effettiva_media,mescolamenti_anticipati", righe[0]);
+        Assert.EndsWith(",,0", righe[1]);
     }
 
     [Theory]
@@ -205,6 +328,41 @@ public sealed class CorrezioniAuditTests
             }
 
             return azione;
+        }
+    }
+
+    private static ComposizioneSabotBlackjack Residua(IEnumerable<Carta> visibili)
+    {
+        List<Carta> mazzo = [.. new Sabot(ConfigurazioneSabot.BlackjackStandard(1, 0.75)).CopiaOrdineCompleto()];
+        foreach (Carta carta in visibili)
+        {
+            mazzo.RemoveAt(mazzo.FindIndex(altra => altra.Rango == carta.Rango));
+        }
+
+        return ComposizioneSabotBlackjack.DaCarte(mazzo);
+    }
+
+    private sealed class SpiaPenetrazione : IOsservatoreRoundBlackjack, IOsservatoreRoundCasinoBlackjack
+    {
+        private readonly List<int> _residuePrimaDelMescolamento = [];
+        private int _precedenti = int.MaxValue;
+
+        public int Rimescolamenti => _residuePrimaDelMescolamento.Count;
+
+        public double Media(int totali) => _residuePrimaDelMescolamento.Average(residue => 1d - (residue / (double)totali));
+
+        public void Osserva(CampioneRoundBlackjack campione) => Registra(campione.CarteRimanenti);
+
+        public void Osserva(CampioneRoundCasinoBlackjack campione) => Registra(campione.CarteRimanenti);
+
+        private void Registra(int residue)
+        {
+            if (residue >= _precedenti)
+            {
+                _residuePrimaDelMescolamento.Add(_precedenti);
+            }
+
+            _precedenti = residue;
         }
     }
 }

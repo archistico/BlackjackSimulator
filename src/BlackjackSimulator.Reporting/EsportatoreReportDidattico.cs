@@ -78,8 +78,11 @@ public static class EsportatoreReportDidattico
         SezioneGrafico(html, "3. Distribuzione delle sessioni", "Sessioni indipendenti con le stesse regole possono terminare con profitti molto diversi.", "grafici/distribuzione_sessioni.svg");
         SezioneGrafico(html, "4. Confronto delle strategie", "Il confronto usa lo stesso seed e la stessa configurazione; il margine resta una stima Monte Carlo.", "grafici/confronto_strategie.svg");
         SezioneGrafico(html, "5. Conteggio Hi-Lo", "Le deviazioni di gioco e lo spread di puntata sono mostrati separatamente.", "grafici/confronto_conteggio.svg");
-        SezioneGrafico(html, "6. Numero di mazzi", "Il numero di mazzi modifica frequenza e ampiezza dei true count, ma un singolo campione puo non essere monotono.", "grafici/confronto_mazzi.svg");
-        SezioneGrafico(html, "7. Penetrazione del sabot", "Una penetrazione maggiore lascia emergere true count piu estremi prima del rimescolamento, ma aumenta anche la dispersione del campione.", "grafici/confronto_penetrazione.svg");
+        SezioneGrafico(html, "6. Numero di mazzi", "Il numero di mazzi modifica frequenza e ampiezza dei true count, ma un singolo campione puo non essere monotono. Penetrazione effettiva: " +
+            string.Join(", ", dataset.ConfrontoNumeroMazzi.Select(r => $"{r.NumeroMazzi} mazzi {Percentuale(r.PenetrazioneEffettivaMedia)}").Distinct()) +
+            ". Con pochi mazzi la riserva di sicurezza anticipa il mescolamento.", "grafici/confronto_mazzi.svg");
+        SezioneGrafico(html, "7. Penetrazione del sabot", "Una penetrazione maggiore lascia emergere true count piu estremi prima del rimescolamento, ma aumenta anche la dispersione del campione. Penetrazione configurata ed effettiva: " +
+            string.Join(", ", dataset.ConfrontoPenetrazione.Select(r => $"{Percentuale(r.Penetrazione)} / {Percentuale(r.Risultato.PenetrazioneEffettivaMedia)}")) + ".", "grafici/confronto_penetrazione.svg");
         SezioneGrafico(html, "8. Profitto cumulativo del casino", "Il casino puo attraversare periodi in perdita pur mantenendo un margine medio positivo nel lungo periodo.", "grafici/andamento_casino.svg");
         SezioneGrafico(html, "9. Casino e side bet", "Gioco principale, assicurazione, Perfect Pairs e 21+3 hanno contabilità separata.", "grafici/margini_casino.svg");
         html.AppendLine("<section><h2>Dati esportati</h2><ul><li><a href=\"dati/andamento.csv\">andamento.csv</a></li><li><a href=\"dati/distribuzione_sessioni.csv\">distribuzione_sessioni.csv</a></li><li><a href=\"dati/confronto_strategie.csv\">confronto_strategie.csv</a></li><li><a href=\"dati/confronto_conteggio.csv\">confronto_conteggio.csv</a></li><li><a href=\"dati/confronto_mazzi.csv\">confronto_mazzi.csv</a></li><li><a href=\"dati/confronto_penetrazione.csv\">confronto_penetrazione.csv</a></li><li><a href=\"dati/andamento_casino.csv\">andamento_casino.csv</a></li><li><a href=\"dati/casino_side_bet.csv\">casino_side_bet.csv</a></li><li><a href=\"dati/report.json\">report.json</a></li></ul></section>");
@@ -102,6 +105,9 @@ public static class EsportatoreReportDidattico
 
     private static string Importo(decimal valore) =>
         valore.ToString("+0.00;-0.00;0.00", CultureInfo.GetCultureInfo("it-IT"));
+
+    private static string Percentuale(double? valore) =>
+        valore?.ToString("P1", CultureInfo.GetCultureInfo("it-IT")) ?? "n.d.";
 
     private static string H(string valore) => WebUtility.HtmlEncode(valore) ?? string.Empty;
 }

@@ -30,6 +30,8 @@ public sealed class RunnerSessioneBlackjack
         contatoreHiLo.Reset();
 
         int numeroMescolamenti = 1;
+        int riserva = PoliticaMescolamentoBlackjack.RiservaPartitaSingola(configurazione.RegoleRound);
+        var penetrazione = new AccumulatorePenetrazione();
         int roundDallUltimoMescolamento = 0;
         int maniGiocate = 0;
         int vittorie = 0;
@@ -51,8 +53,9 @@ public sealed class RunnerSessioneBlackjack
 
         for (int indiceRound = 0; indiceRound < configurazione.NumeroRound; indiceRound++)
         {
-            if (DeveMescolare(sabot, configurazione.RegoleRound))
+            if (PoliticaMescolamentoBlackjack.DeveMescolare(sabot, riserva))
             {
+                penetrazione.Registra(sabot);
                 sabot.Mescola(randomSabot);
                 contatoreHiLo.Reset();
                 numeroMescolamenti++;
@@ -194,14 +197,8 @@ public sealed class RunnerSessioneBlackjack
             statisticheTrueCountAllaPuntata.Media,
             trueCountMinimo,
             trueCountMassimo,
-            roundConTrueCountPositivo);
-    }
-
-    private static bool DeveMescolare(Sabot sabot, RegoleRoundBlackjack regole)
-    {
-        int riservaDiSicurezza = Math.Min(
-            sabot.CarteTotali,
-            24 + (2 * (regole.NumeroMassimoManiDopoSplit - 1)));
-        return sabot.CartaDiTaglioRaggiunta || sabot.CarteRimanenti < riservaDiSicurezza;
+            roundConTrueCountPositivo,
+            penetrazione.Media,
+            penetrazione.Anticipati);
     }
 }

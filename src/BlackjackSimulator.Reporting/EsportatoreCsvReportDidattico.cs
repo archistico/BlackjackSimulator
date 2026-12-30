@@ -62,7 +62,7 @@ public static class EsportatoreCsvReportDidattico
     {
         var righe = new List<string>
         {
-            "strategia,puntata,mazzi,round,profitto_giocatore,totale_puntato,rtp,margine_banco,deviazione_standard,ic_inferiore,ic_superiore"
+            "strategia,puntata,mazzi,round,profitto_giocatore,totale_puntato,rtp,margine_banco,deviazione_standard,ic_inferiore,ic_superiore,penetrazione_effettiva"
         };
         righe.AddRange(risultati.Select(risultato => string.Join(",",
             C(risultato.NomeStrategiaGioco), C(risultato.NomeStrategiaPuntata), I(risultato.NumeroMazzi),
@@ -70,7 +70,8 @@ public static class EsportatoreCsvReportDidattico
             F(risultato.Rtp), F(risultato.MargineBancoOsservato),
             F(risultato.DeviazioneStandardProfittoPerRound),
             F(risultato.IntervalloConfidenzaMedia.LimiteInferiore),
-            F(risultato.IntervalloConfidenzaMedia.LimiteSuperiore))));
+            F(risultato.IntervalloConfidenzaMedia.LimiteSuperiore),
+            F(risultato.PenetrazioneEffettivaMedia))));
         File.WriteAllLines(percorso, righe, new UTF8Encoding(false));
     }
 
@@ -79,11 +80,12 @@ public static class EsportatoreCsvReportDidattico
         string percorso,
         IEnumerable<RisultatoConfrontoPenetrazione> risultati)
     {
-        var righe = new List<string> { "penetrazione,profitto_giocatore,totale_puntato,rtp,margine_banco,true_count_medio" };
+        var righe = new List<string> { "penetrazione,profitto_giocatore,totale_puntato,rtp,margine_banco,true_count_medio,penetrazione_effettiva" };
         righe.AddRange(risultati.Select(voce => string.Join(",",
             F(voce.Penetrazione), D(voce.Risultato.ProfittoGiocatore), D(voce.Risultato.TotalePuntato),
             F(voce.Risultato.Rtp), F(voce.Risultato.MargineBancoOsservato),
-            F(voce.Risultato.TrueCountMedioAllaPuntata))));
+            F(voce.Risultato.TrueCountMedioAllaPuntata),
+            F(voce.Risultato.PenetrazioneEffettivaMedia))));
         File.WriteAllLines(percorso, righe, new UTF8Encoding(false));
     }
 
@@ -127,5 +129,6 @@ public static class EsportatoreCsvReportDidattico
     private static string I(int valore) => valore.ToString(CultureInfo.InvariantCulture);
     private static string D(decimal valore) => valore.ToString("0.############################", CultureInfo.InvariantCulture);
     private static string F(double valore) => valore.ToString("0.################", CultureInfo.InvariantCulture);
+    private static string F(double? valore) => valore is double presente ? F(presente) : string.Empty;
     private static string C(string valore) => $"\"{valore.Replace("\"", "\"\"")}\"";
 }

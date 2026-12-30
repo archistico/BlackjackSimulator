@@ -29,7 +29,14 @@ public enum MotivoFallbackEvBlackjack
 
 public sealed record ConfigurazioneAdapterEvOsservabileBlackjack
 {
-    public const int BudgetStatiPredefinito = 1_000_000;
+    /// <summary>
+    /// Copre Hit, Stand e Double di ogni mano iniziale fino a 8 mazzi: il caso piu costoso
+    /// misurato e Asso-Asso contro 2, con circa 4,7 milioni di stati in H17.
+    /// </summary>
+    public const int BudgetStatiPredefinito = 6_000_000;
+
+    /// <summary>Limite ulteriore per lo Split, i cui stati occupano molta piu memoria.</summary>
+    public const int BudgetMassimoStatiSplit = 1_000_000;
 
     public ConfigurazioneAdapterEvOsservabileBlackjack(
         int massimoStatiMemorizzati = BudgetStatiPredefinito,

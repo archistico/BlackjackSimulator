@@ -31,6 +31,10 @@ public sealed class RunnerSessioneCasinoBlackjack
         var statisticheProfittoCasino = new StatisticheOnline();
         var statisticheTrueCount = new StatisticheOnline();
         int mescolamenti = 1;
+        int riserva = PoliticaMescolamentoBlackjack.RiservaTavolo(
+            configurazione.Regole.RegoleRound,
+            configurazione.Giocatori.Count);
+        var penetrazione = new AccumulatorePenetrazione();
         int roundDaMescolamento = 0;
         decimal totalePuntatoCumulativo = 0m;
         decimal profittoCasinoCumulativo = 0m;
@@ -39,8 +43,9 @@ public sealed class RunnerSessioneCasinoBlackjack
 
         for (int indiceRound = 0; indiceRound < configurazione.NumeroRound; indiceRound++)
         {
-            if (DeveMescolare(sabot, configurazione))
+            if (PoliticaMescolamentoBlackjack.DeveMescolare(sabot, riserva))
             {
+                penetrazione.Registra(sabot);
                 sabot.Mescola(random);
                 contatore.Reset();
                 mescolamenti++;
@@ -199,19 +204,9 @@ public sealed class RunnerSessioneCasinoBlackjack
             statisticheProfittoCasino.DeviazioneStandard,
             statisticheProfittoCasino.ErroreStandard,
             intervallo,
-            statisticheTrueCount.Media);
-    }
-
-    private static bool DeveMescolare(
-        Sabot sabot,
-        ConfigurazioneSessioneCasinoBlackjack configurazione)
-    {
-        int perPostazione = checked(
-            24 + (2 * (configurazione.Regole.RegoleRound.NumeroMassimoManiDopoSplit - 1)));
-        int riserva = Math.Min(
-            sabot.CarteTotali,
-            checked(2 + (configurazione.Giocatori.Count * perPostazione)));
-        return sabot.CartaDiTaglioRaggiunta || sabot.CarteRimanenti < riserva;
+            statisticheTrueCount.Media,
+            penetrazione.Media,
+            penetrazione.Anticipati);
     }
 
     private sealed class AccumulatoreGiocatore

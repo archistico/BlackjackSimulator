@@ -294,6 +294,9 @@ internal static class Program
         Console.WriteLine($"Tavolo: {risultato.Giocatori.Count} giocatori, {risultato.NumeroMazzi} mazzi, " +
                           $"{(regole.RegoleRound.RegoleBanco.PescaSuSoft17 ? "H17" : "S17")}");
         Console.WriteLine($"Round / mescolamenti:      {risultato.RoundGiocati} / {risultato.NumeroMescolamenti}");
+        Console.WriteLine(PresentatoreDashboardTuiBlackjack.DescriviPenetrazione(
+            risultato.PenetrazioneEffettivaMedia,
+            risultato.MescolamentiAnticipati));
         Console.WriteLine($"Totale puntato:            {FormattaImporto(risultato.TotalePuntato)}");
         Console.WriteLine($"Profitto casino:           {FormattaImportoConSegno(risultato.ProfittoCasino)}");
         Console.WriteLine($"RTP / margine casino:      {risultato.RtpComplessivo:P4} / {risultato.MargineCasinoComplessivo:P4}");
@@ -418,6 +421,9 @@ internal static class Program
             Console.WriteLine($"Vinte / perse / push:     {risultato.Vittorie} / {risultato.Perdite} / {risultato.Push}");
             Console.WriteLine($"BJ / double / split / resa: {risultato.Blackjack} / {risultato.DoubleDown} / {risultato.Split} / {risultato.Surrender}");
             Console.WriteLine($"Mescolamenti:             {risultato.NumeroMescolamenti}");
+            Console.WriteLine(PresentatoreDashboardTuiBlackjack.DescriviPenetrazione(
+                risultato.PenetrazioneEffettivaMedia,
+                risultato.MescolamentiAnticipati));
             Console.WriteLine($"Totale / media puntata:   {FormattaImporto(risultato.TotalePuntato)} / {FormattaImporto(risultato.PuntataMedia)}");
             Console.WriteLine($"Profitto giocatore:       {FormattaImportoConSegno(risultato.ProfittoGiocatore)}");
             Console.WriteLine($"Profitto banco:           {FormattaImportoConSegno(risultato.ProfittoBanco)}");

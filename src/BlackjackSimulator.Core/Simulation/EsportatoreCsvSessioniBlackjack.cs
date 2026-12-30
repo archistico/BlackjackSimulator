@@ -39,7 +39,9 @@ public static class EsportatoreCsvSessioniBlackjack
         "true_count_minimo_puntata",
         "true_count_massimo_puntata",
         "round_true_count_positivo",
-        "percentuale_round_true_count_positivo"
+        "percentuale_round_true_count_positivo",
+        "penetrazione_effettiva_media",
+        "mescolamenti_anticipati"
     ];
 
     public static string Esporta(IEnumerable<RisultatoSessioneBlackjack> risultati)
@@ -85,7 +87,9 @@ public static class EsportatoreCsvSessioniBlackjack
                 Formatta(risultato.TrueCountMinimoAllaPuntata),
                 Formatta(risultato.TrueCountMassimoAllaPuntata),
                 Formatta(risultato.RoundConTrueCountPositivo),
-                Formatta(risultato.PercentualeRoundConTrueCountPositivo)
+                Formatta(risultato.PercentualeRoundConTrueCountPositivo),
+                risultato.PenetrazioneEffettivaMedia is double penetrazione ? Formatta(penetrazione) : string.Empty,
+                Formatta(risultato.MescolamentiAnticipati)
             ];
             csv.AppendLine(string.Join(',', valori));
         }

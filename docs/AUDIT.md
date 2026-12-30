@@ -9,17 +9,17 @@ Registro dei difetti trovati nell'analisi completa del 30 dicembre 2026 (commit 
 | ID | Gravità | Difetto | Verifica | Stato |
 |---|---|---|---|---|
 | A1 | Alta | Esc al tavolo TUI interrompe la partita | eseguita | **Corretto** |
-| A2 | Alta | EV esatto quasi mai disponibile sulle coppie | eseguita | Aperto |
+| A2 | Alta | EV esatto quasi mai disponibile sulle coppie | eseguita | Parziale: manca lo split |
 | A3 | Alta | Con H17 i simulatori giocano la strategia S17 | eseguita | **Corretto** |
 | A4 | Alta | Indice Hi-Lo 12 contro 4 applicato fino a TC +1 | eseguita | **Corretto** |
-| A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | Aperto |
+| A5 | Alta | Penetrazione configurata ignorata senza avviso | eseguita | Parziale: riserva invariata |
 | A6 | Media | "Margine banco" calcolato sul totale puntato | eseguita | Aperto |
 | A7 | Media | Senza DAS divide coppie che non dovrebbe | eseguita su 4-4 | Aperto |
 | A8 | Media | Assicurazione proposta senza saldo | lettura | Aperto |
 | A9 | Media | Il report controlla la cartella solo alla fine | lettura | Aperto |
 | A10 | Media | Errore standard degli indici Hi-Lo non appaiato | lettura | Aperto |
 | A11 | Bassa | Differenze di modello e codice duplicato | lettura | Aperto |
-| A12 | Media | `validate.ps1` e `validate.sh` falliscono sul numero di test atteso | eseguita | Aperto |
+| A12 | Media | `validate.ps1` e `validate.sh` falliscono sul numero di test atteso | eseguita | **Corretto** |
 
 ## Corretti
 
@@ -42,12 +42,21 @@ La regola `tc <= 0` sul true count troncato faceva pescare per ogni TC reale sot
 - Il messaggio dell'assistente sulle deviazioni mostra il true count reale con due decimali.
 - Residuo: 16 contro 10 (`tc >= 0`) sta già da TC reale -1, con pareggio a circa -0,14. L'effetto è piccolo; valutare insieme alla scelta generale tra troncamento e arrotondamento per difetto.
 
+### A12 - Conteggio dei test nella validazione
+`validate.ps1` e `validate.sh` pretendevano esattamente 1092 casi di test, già superati al commit di partenza. Ora richiedono un minimo: aggiungere test non rompe più la validazione, toglierne sì.
+
 ## Aperti
 
 ### A2 - EV esatto sulle coppie
-`AdapterValoreAttesoOsservabileBlackjack`, `ConfigurazioneAdapterEvOsservabileBlackjack.BudgetStatiPredefinito`.
-Provate 7 coppie contro 2, 6 e 10 con 1 e 6 mazzi, S17 e massimo 4 mani: EV disponibile in 3 casi su 42, tutti con gli Assi. Lo split supera la sua metà del budget (500.000 stati); le coppie di 10 non sono supportate con più di 2 mani. Il fallback scarta anche gli EV di Hit, Stand e Double già calcolati.
-Proposta: esporre gli EV parziali indicando che lo split manca, poi rendere più efficiente il calcolo. Alzare solo il budget non basta: un calcolo con 6 mazzi e 2 mani non è terminato in 200 secondi.
+`AdapterValoreAttesoOsservabileBlackjack`, `ConfigurazioneAdapterEvOsservabileBlackjack`.
+
+Fatto:
+- Se manca solo lo split, gli EV esatti delle altre azioni restano visibili in CLI e TUI come elenco incompleto. Consiglio, correttezza e perdita EV continuano a usare il riferimento tabellare.
+- Le azioni normali hanno la precedenza sul budget, salito da 1 a 6 milioni di stati. Con 1 milione mancava l'EV anche per mani che non sono coppie, come da A-2 ad A-6 contro 2 con 6 mazzi. Lo split resta limitato a 1 milione.
+
+Misura su 7 coppie contro 2, 6 e 10 con 1 e 6 mazzi (S17, DAS, massimo 4 mani): EV completo in 6 casi su 42 (prima 3), parziale negli altri 36 (prima nessun valore), al massimo circa 1 secondo per decisione.
+
+Resta: l'EV dello split. Il calcolo esatto con mazzo condiviso cresce troppo (6 mazzi e 2 mani: oltre 200 secondi), quindi serve scegliere un metodo approssimato, da etichettare come tale. Le coppie di 10 con più di 2 mani non sono supportate.
 
 ### A5 - Penetrazione effettiva
 `DeveMescolare` in `RunnerSessioneBlackjack`, `RunnerSessioneCasinoBlackjack`, `SessioneInterattivaBlackjack`. La riserva di sicurezza anticipa il mescolamento. Con taglio al 75%:
@@ -61,7 +70,11 @@ Proposta: esporre gli EV parziali indicando che lo split manca, poi rendere più
 | 6 mazzi, 5 giocatori (casino) | 54% |
 | 6 mazzi, 7 giocatori (casino) | 36% |
 
-I confronti tra numeri di mazzi mescolano quindi due effetti. Proposta: riportare la penetrazione effettiva nei risultati e rivedere la riserva, oggi pari a 30 carte per postazione con 4 mani.
+I confronti tra numeri di mazzi mescolano quindi due effetti.
+
+Fatto: i risultati riportano `PenetrazioneEffettivaMedia` e `MescolamentiAnticipati`, visibili in CLI, dashboard, report HTML e CSV (colonne aggiunte in coda). La regola è ora in un solo punto, `PoliticaMescolamentoBlackjack`. I risultati simulati non cambiano. La partita interattiva non mostra ancora il dato.
+
+Resta: ridurre la riserva, oggi pari a 30 carte per postazione con 4 mani. Cambierebbe tutti i risultati a pochi mazzi e richiede di gestire l'esaurimento del sabot a metà round.
 
 ### A6 - Definizione del margine
 `RisultatoSessioneBlackjack.MargineBancoOsservato` e `Rtp` dividono per il totale puntato, compresi raddoppi e split. Il valore è circa il 12% più basso del margine per puntata iniziale, quello pubblicato di solito. Proposta: aggiungere il margine per puntata iniziale e distinguere le etichette.
@@ -82,10 +95,7 @@ I confronti tra numeri di mazzi mescolano quindi due effetti. Proposta: riportar
 - L'EV condizionato al conteggio ottimizza le scelte successive conoscendo tutta la composizione: Hit e Split risultano leggermente sopravvalutati.
 - Il calcolatore dello split distribuisce la seconda carta della seconda mano più tardi del motore di gioco.
 - La coda normale in `CalcolatoreRischioBankrollHiLoBlackjack` perde precisione per valori estremi.
-- `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round; `DeveMescolare` è ripetuto in tre classi.
-
-### A12 - Conteggio dei test nella validazione
-`scripts/validate.ps1` (e `validate.sh`) pretende esattamente 1092 casi di test. Erano già 1103 al commit di partenza e sono 1126 dopo le correzioni A1, A3 e A4, quindi `validate.ps1` termina con errore pur avendo superato tutti i controlli precedenti (`validate.sh` non è stato eseguito). Proposta: sostituire l'uguaglianza con un minimo.
+- `RoundBlackjack` e `RoundTavoloBlackjack` duplicano il motore del round.
 
 ## Controlli positivi
 

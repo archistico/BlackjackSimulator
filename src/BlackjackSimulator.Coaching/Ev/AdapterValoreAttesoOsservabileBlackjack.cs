@@ -68,14 +68,13 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
         }
 
         IReadOnlyList<AzioneGiocatoreBlackjack> azioniConsentite = richiesta.ContestoTurno.AzioniConsentite;
-        if (azioniConsentite.Contains(AzioneGiocatoreBlackjack.Split) &&
-            !SplitCalcolabileEsattamente(richiesta.ContestoTurno, richiesta.Regole))
-        {
-            return CreaFallback(
-                fallback,
-                MotivoFallbackEvBlackjack.SplitNonSupportatoNelContesto,
-                "Lo Split esatto non rappresenta in sicurezza il contesto corrente (multi-mano, bankroll limitato o resplit di carte valore dieci); viene usata la strategia M10.");
-        }
+        bool splitRichiesto = azioniConsentite.Contains(AzioneGiocatoreBlackjack.Split);
+        bool splitCalcolabile = splitRichiesto &&
+            SplitCalcolabileEsattamente(richiesta.ContestoTurno, richiesta.Regole);
+
+        // Restano validi anche quando il solo Split non e calcolabile.
+        var valori = new Dictionary<AzioneGiocatoreBlackjack, double>();
+        long stati = 0;
 
         try
         {
@@ -86,10 +85,6 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
             CondizionamentoPeekBancoBlackjack peek = richiedePeek
                 ? CondizionamentoPeekBancoBlackjack.BlackjackEscluso
                 : CondizionamentoPeekBancoBlackjack.Nessuno;
-            bool splitRichiesto = azioniConsentite.Contains(AzioneGiocatoreBlackjack.Split);
-            int budgetPerCalcolo = splitRichiesto
-                ? Math.Max(1, configurazione.MassimoStatiMemorizzati / 2)
-                : configurazione.MassimoStatiMemorizzati;
 
             var richiestaStandard = new RichiestaValoreAttesoGiocatoreBlackjack(
                 composizione!,
@@ -102,12 +97,27 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                 azioniConsentite.Contains(AzioneGiocatoreBlackjack.Surrender));
             RisultatoCalcoloValoreAttesoBlackjack standard = _calcolatoreGiocatore.Calcola(
                 richiestaStandard,
-                configurazione.CreaVincoli(budgetPerCalcolo));
+                configurazione.CreaVincoli(configurazione.MassimoStatiMemorizzati));
 
-            var valori = standard.ValoriAttesi
-                .Where(coppia => azioniConsentite.Contains(coppia.Key))
-                .ToDictionary(coppia => coppia.Key, coppia => coppia.Value);
-            long stati = standard.StatiContinuazioneMemorizzati + standard.StatiBancoMemorizzatiTotali;
+            foreach ((AzioneGiocatoreBlackjack azione, double valore) in standard.ValoriAttesi)
+            {
+                if (azioniConsentite.Contains(azione))
+                {
+                    valori[azione] = valore;
+                }
+            }
+
+            stati = standard.StatiContinuazioneMemorizzati + standard.StatiBancoMemorizzatiTotali;
+
+            if (splitRichiesto && !splitCalcolabile)
+            {
+                return CreaFallback(
+                    fallback,
+                    MotivoFallbackEvBlackjack.SplitNonSupportatoNelContesto,
+                    "Lo Split esatto non rappresenta in sicurezza il contesto corrente (multi-mano, bankroll limitato o resplit di carte valore dieci); viene usata la strategia M10.",
+                    valori,
+                    stati);
+            }
 
             if (splitRichiesto)
             {
@@ -123,9 +133,14 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                     richiesta.Regole.NumeroMassimoManiDopoSplit,
                     resplitAssiConsentito: !richiesta.Regole.UnaCartaSuAssiDivisi,
                     unaCartaDopoSplitAssi: richiesta.Regole.UnaCartaSuAssiDivisi);
+                // Le altre azioni hanno la precedenza: allo Split va il budget rimasto, entro il suo limite.
+                int budgetSplit = (int)Math.Clamp(
+                    configurazione.MassimoStatiMemorizzati - stati,
+                    1,
+                    ConfigurazioneAdapterEvOsservabileBlackjack.BudgetMassimoStatiSplit);
                 RisultatoCalcoloValoreAttesoSplitBlackjack split = _calcolatoreSplit.Calcola(
                     richiestaSplit,
-                    configurazione.CreaVincoli(budgetPerCalcolo));
+                    configurazione.CreaVincoli(budgetSplit));
                 valori[AzioneGiocatoreBlackjack.Split] = split.ValoreAttesoSplit;
                 stati = checked(stati + split.StatiMemorizzati + split.StatiBancoMemorizzatiTotali);
             }
@@ -138,7 +153,9 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
                 return CreaFallback(
                     fallback,
                     MotivoFallbackEvBlackjack.AzioneLegaleNonCalcolata,
-                    $"Il motore esatto non ha prodotto EV per: {string.Join(", ", mancanti)}.");
+                    $"Il motore esatto non ha prodotto EV per: {string.Join(", ", mancanti)}.",
+                    valori,
+                    stati);
             }
 
             double massimo = valori.Values.Max();
@@ -173,15 +190,15 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
         }
         catch (BudgetCalcoloProbabilitaSuperatoException eccezione)
         {
-            return CreaFallback(fallback, MotivoFallbackEvBlackjack.BudgetSuperato, eccezione.Message);
+            return CreaFallback(fallback, MotivoFallbackEvBlackjack.BudgetSuperato, eccezione.Message, valori, stati);
         }
         catch (OperationCanceledException eccezione)
         {
-            return CreaFallback(fallback, MotivoFallbackEvBlackjack.CalcoloAnnullato, eccezione.Message);
+            return CreaFallback(fallback, MotivoFallbackEvBlackjack.CalcoloAnnullato, eccezione.Message, valori, stati);
         }
         catch (InvalidOperationException eccezione)
         {
-            return CreaFallback(fallback, MotivoFallbackEvBlackjack.CalcoloEsattoNonDisponibile, eccezione.Message);
+            return CreaFallback(fallback, MotivoFallbackEvBlackjack.CalcoloEsattoNonDisponibile, eccezione.Message, valori, stati);
         }
     }
 
@@ -247,17 +264,19 @@ public sealed class AdapterValoreAttesoOsservabileBlackjack
     private static RisultatoConsiglioEvOsservabileBlackjack CreaFallback(
         SuggerimentoDecisioneBlackjack fallback,
         MotivoFallbackEvBlackjack motivo,
-        string dettaglio) =>
+        string dettaglio,
+        IReadOnlyDictionary<AzioneGiocatoreBlackjack, double>? valoriParziali = null,
+        long statiMemorizzati = 0) =>
         new(
             OrigineConsiglioEvBlackjack.StrategiaM10Fallback,
             fallback.AzioneConsigliata,
             fallback.AzioneConsigliata,
-            new Dictionary<AzioneGiocatoreBlackjack, double>(),
+            valoriParziali ?? new Dictionary<AzioneGiocatoreBlackjack, double>(),
             [fallback.AzioneConsigliata],
             motivo,
             dettaglio,
             null,
-            0);
+            statiMemorizzati);
 
     private static bool TryCreaComposizioneResidua(
         int numeroMazzi,

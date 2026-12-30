@@ -113,18 +113,16 @@ internal static class PresentatoreTavoloTuiBlackjack
         if (suggerimento.SupportoEv?.EvDisponibile == true)
         {
             testo.AppendLine("EV netti per unita:");
-            foreach (KeyValuePair<AzioneGiocatoreBlackjack, double> voce in
-                     suggerimento.SupportoEv.ValoriAttesi.OrderBy(voce => voce.Key))
-            {
-                testo.Append("  ")
-                    .Append(CatalogoAzioniTavoloTuiBlackjack.Descrivi(voce.Key).PadRight(26))
-                    .AppendFormat(CultureInfo.InvariantCulture, " {0:+0.000000;-0.000000;0.000000}", voce.Value)
-                    .AppendLine();
-            }
+            AggiungiValoriAttesi(testo, suggerimento.SupportoEv);
         }
         else if (suggerimento.SupportoEv is not null)
         {
-            testo.Append("Fallback EV: ").Append(suggerimento.SupportoEv.MotivoFallback).Append('.');
+            testo.Append("Fallback EV: ").Append(suggerimento.SupportoEv.MotivoFallback).AppendLine(".");
+            if (suggerimento.SupportoEv.HaEvParziali)
+            {
+                testo.AppendLine("EV netti disponibili (elenco incompleto):");
+                AggiungiValoriAttesi(testo, suggerimento.SupportoEv);
+            }
         }
         else
         {
@@ -132,6 +130,17 @@ internal static class PresentatoreTavoloTuiBlackjack
         }
 
         return testo.ToString().TrimEnd();
+    }
+
+    private static void AggiungiValoriAttesi(StringBuilder testo, SupportoEvDecisioneBlackjack supporto)
+    {
+        foreach (KeyValuePair<AzioneGiocatoreBlackjack, double> voce in supporto.ValoriAttesi.OrderBy(voce => voce.Key))
+        {
+            testo.Append("  ")
+                .Append(CatalogoAzioniTavoloTuiBlackjack.Descrivi(voce.Key).PadRight(26))
+                .AppendFormat(CultureInfo.InvariantCulture, " {0:+0.000000;-0.000000;0.000000}", voce.Value)
+                .AppendLine();
+        }
     }
 
     public static string CreaPannelloSuggerimentoAssicurazione(

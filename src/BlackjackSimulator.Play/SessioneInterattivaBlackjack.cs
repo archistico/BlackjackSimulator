@@ -2,6 +2,7 @@ using BlackjackSimulator.Core.Blackjack;
 using BlackjackSimulator.Core.Cards;
 using BlackjackSimulator.Core.Casino;
 using BlackjackSimulator.Core.Counting;
+using BlackjackSimulator.Core.Simulation;
 
 namespace BlackjackSimulator.Play;
 
@@ -41,7 +42,9 @@ public sealed class SessioneInterattivaBlackjack
                 roundTrascritti.Count < configurazione.NumeroMassimoRound.Value))
         {
             bool mescolatoPrimaDelRound = roundTrascritti.Count == 0;
-            if (DeveMescolare(sabot, configurazione.Regole.RegoleRound))
+            if (PoliticaMescolamentoBlackjack.DeveMescolare(
+                    sabot,
+                    PoliticaMescolamentoBlackjack.RiservaPartitaSingola(configurazione.Regole.RegoleRound)))
             {
                 Mescola(sabot, random, contatore, registroVisibili, interfaccia, ref mescolamenti);
                 mescolatoPrimaDelRound = true;
@@ -576,14 +579,6 @@ public sealed class SessioneInterattivaBlackjack
         }
 
         return mano.IsSoft;
-    }
-
-    private static bool DeveMescolare(Sabot sabot, RegoleRoundBlackjack regole)
-    {
-        int riserva = Math.Min(
-            sabot.CarteTotali,
-            24 + (2 * (regole.NumeroMassimoManiDopoSplit - 1)));
-        return sabot.CartaDiTaglioRaggiunta || sabot.CarteRimanenti < riserva;
     }
 
     private static void Mescola(

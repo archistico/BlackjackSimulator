@@ -15,7 +15,9 @@ public sealed record RisultatoSessioneCasinoBlackjack
         double deviazioneStandardProfittoCasinoPerRound,
         double erroreStandardProfittoCasinoPerRound,
         IntervalloConfidenza intervalloConfidenzaMedia,
-        double trueCountMedioAllaPuntata)
+        double trueCountMedioAllaPuntata,
+        double? penetrazioneEffettivaMedia,
+        int mescolamentiAnticipati)
     {
         RisultatoGiocatoreCasinoBlackjack[] elenco = giocatori.ToArray();
         if (elenco.Length == 0)
@@ -34,6 +36,8 @@ public sealed record RisultatoSessioneCasinoBlackjack
         ErroreStandardProfittoCasinoPerRound = erroreStandardProfittoCasinoPerRound;
         IntervalloConfidenzaMedia = intervalloConfidenzaMedia;
         TrueCountMedioAllaPuntata = trueCountMedioAllaPuntata;
+        PenetrazioneEffettivaMedia = penetrazioneEffettivaMedia;
+        MescolamentiAnticipati = mescolamentiAnticipati;
     }
 
     public int Seed { get; }
@@ -48,6 +52,15 @@ public sealed record RisultatoSessioneCasinoBlackjack
     public double ErroreStandardProfittoCasinoPerRound { get; }
     public IntervalloConfidenza IntervalloConfidenzaMedia { get; }
     public double TrueCountMedioAllaPuntata { get; }
+
+    /// <summary>
+    /// Quota media di sabot distribuita al momento dei rimescolamenti; <c>null</c> se non ce ne sono stati.
+    /// Puo essere inferiore alla penetrazione configurata per effetto della riserva di sicurezza.
+    /// </summary>
+    public double? PenetrazioneEffettivaMedia { get; }
+
+    /// <summary>Rimescolamenti imposti dalla riserva prima di raggiungere la carta di taglio.</summary>
+    public int MescolamentiAnticipati { get; }
 
     public decimal PuntatoPrincipale => Giocatori.Sum(giocatore => giocatore.PuntatoPrincipale);
     public decimal RestituitoPrincipale => Giocatori.Sum(giocatore => giocatore.RestituitoPrincipale);

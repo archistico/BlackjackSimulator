@@ -154,8 +154,18 @@ internal static class PresentatoreDashboardTuiBlackjack
                 $"IC {intervallo.Livello:P0}: [{intervallo.LimiteInferiore:0.0000}, {intervallo.LimiteSuperiore:0.0000}]"),
             FormattableString.Invariant(
                 $"TC medio/min/max: {risultato.TrueCountMedioAllaPuntata:0.000} / {risultato.TrueCountMinimoAllaPuntata} / {risultato.TrueCountMassimoAllaPuntata}"),
+            DescriviPenetrazione(risultato.PenetrazioneEffettivaMedia, risultato.MescolamentiAnticipati),
             FormattableString.Invariant($"Mazzi / seed: {risultato.NumeroMazzi} / {risultato.Seed}"));
     }
+
+    /// <summary>Descrive la penetrazione raggiunta, segnalando i mescolamenti anticipati dalla riserva.</summary>
+    internal static string DescriviPenetrazione(double? effettiva, int anticipati) =>
+        effettiva is not double valore
+            ? "Penetrazione effettiva: n.d. (nessun rimescolamento)"
+            : FormattableString.Invariant($"Penetrazione effettiva: {valore * 100d:0.0}%") +
+              (anticipati > 0
+                  ? FormattableString.Invariant($" | {anticipati} mescolamenti anticipati dalla riserva di sicurezza")
+                  : string.Empty);
 
     private static string CreaDettaglioCasinoTotale(RisultatoSessioneCasinoBlackjack risultato)
     {
@@ -175,6 +185,7 @@ internal static class PresentatoreDashboardTuiBlackjack
                 $"IC giocatore {intervalloGiocatore.Livello:P0}: [{intervalloGiocatore.LimiteInferiore:0.0000}, {intervalloGiocatore.LimiteSuperiore:0.0000}]"),
             FormattableString.Invariant(
                 $"Margini principale / assicurazione / PP / 21+3: {risultato.Margine(CategoriaPuntataCasinoBlackjack.Principale):P4} / {risultato.Margine(CategoriaPuntataCasinoBlackjack.Assicurazione):P4} / {risultato.Margine(CategoriaPuntataCasinoBlackjack.PerfectPairs):P4} / {risultato.Margine(CategoriaPuntataCasinoBlackjack.VentunoPiuTre):P4}"),
+            DescriviPenetrazione(risultato.PenetrazioneEffettivaMedia, risultato.MescolamentiAnticipati),
             FormattableString.Invariant($"Mescolamenti / seed: {risultato.NumeroMescolamenti} / {risultato.Seed}"));
     }
 
